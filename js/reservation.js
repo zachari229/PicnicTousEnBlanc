@@ -70,6 +70,8 @@
       champ("r-tarif", "Billet", choix),
       champ("r-quantite", "Nombre de billets", quantite)),
     el("p", { class: "r-total" }, "Total à payer : ", total),
+    el("p", { class: "r-aide" }, "En validant, vous acceptez les ", el("a", { href: "conditions.html", target: "_blank" }, "conditions générales"),
+      ". Vos informations servent à gérer votre réservation : voir la ", el("a", { href: "confidentialite.html", target: "_blank" }, "politique de confidentialité"), "."),
     erreur, bouton);
   zone.replaceChildren(form);
   majTotal();

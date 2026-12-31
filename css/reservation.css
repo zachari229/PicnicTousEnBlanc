@@ -28,3 +28,4 @@
 .we-vide--clair { color: #fff; text-align: center; grid-column: 1 / -1; }
 @media (max-width: 480px) { .r-grille { grid-template-columns: 1fr; } .r-form { padding: 26px 20px; } }
 .t-ticket .t-photos { margin-top: 10px; border: 1.5px solid #145a34; color: #145a34; }
+.r-aide a { color: #145a34; font-weight: 600; }
