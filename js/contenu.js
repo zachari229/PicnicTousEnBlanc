@@ -67,18 +67,32 @@
       el("div", { class: "faq-answer" }, f.reponse))));
   }
 
-  function sponsors(liste) {
-    const g = $(".sponsors-grid");
-    const rejoindre = g.querySelector(".sponsor-join");
-    const boites = liste.filter((p) => p.type === "sponsor").map((p) => {
-      const contenu = p.image_url
-        ? el("img", { src: p.image_url, alt: p.nom, loading: "lazy", class: "sponsor-logo" })
-        : p.nom;
-      return p.lien
-        ? el("a", { class: "sponsor-box", href: p.lien, target: "_blank", rel: "noopener" }, contenu)
-        : el("div", { class: "sponsor-box" }, contenu);
-    });
-    g.replaceChildren(...boites, ...(rejoindre ? [rejoindre] : []));
+  // Accueil : partenaires et sponsors circulent en boucle, toujours vers la gauche
+  function defile(liste) {
+    const bande = $(".defile");
+    bande.hidden = !liste.length;
+    if (!liste.length) return;
+    const carte = (p, copie) => {
+      const initiales = p.nom.split(/\s+/).map((m) => m[0]).slice(0, 2).join("").toUpperCase();
+      const repli = () => el("span", { class: "defile-image defile-initiales", "aria-hidden": "true" }, initiales);
+      const image = p.image_url
+        ? el("img", { src: p.image_url, alt: "", class: `defile-image${p.type === "sponsor" ? " defile-logo" : ""}`,
+            onerror: (ev) => ev.currentTarget.replaceWith(repli()) })
+        : repli();
+      return el(p.lien ? "a" : "div", { class: "defile-carte", href: p.lien, target: p.lien && "_blank",
+        rel: p.lien && "noopener", tabindex: p.lien && copie && "-1" },
+        image, el("span", { class: "defile-texte" }, el("strong", {}, p.nom), p.role && el("span", {}, p.role)));
+    };
+    // Deux groupes identiques : quand le premier est sorti, le second a pris sa place
+    const groupe = (copie) => el("div", { class: "defile-groupe", "aria-hidden": copie && "true" },
+      ...liste.map((p) => carte(p, copie)));
+    const premier = groupe(false);
+    const piste = el("div", { class: "defile-piste" }, premier, groupe(true));
+    bande.replaceChildren(piste);
+    // Même vitesse (40 pixels par seconde) quels que soient l'écran et le nombre de partenaires
+    const regler = () => { piste.style.animationDuration = `${Math.max(premier.offsetWidth / 40, 8)}s`; };
+    regler();
+    if (window.ResizeObserver) new ResizeObserver(regler).observe(premier);
   }
 
   function partenaires(liste) {
@@ -155,7 +169,7 @@
     };
     si(".obj-grid", "programme", programme);
     si(".faq-list", "faq", faq);
-    si(".sponsors-grid", "partenaires", sponsors);
+    si(".defile", "partenaires", defile);
     si(".iv-grid", "partenaires", partenaires);
     si("#carrouselTrack", "galerie", galerie);
     (await Promise.allSettled(taches)).forEach((r) => r.status === "rejected" && console.error(r.reason));

@@ -22,11 +22,11 @@
   if (!r) return message("Ticket introuvable", el("p", {}, "Vérifiez le lien reçu après votre réservation."), reserver());
 
   if (r.statut === "en_attente") {
-    return message("En attente de paiement",
+    return message("Paiement en cours de vérification",
       el("p", {}, "Référence ", el("strong", {}, r.reference), `, ${r.quantite} billet${r.quantite > 1 ? "s" : ""} ${r.tarif}, total ${WE.montant(r.montant)}.`),
-      el("p", {}, "Votre ticket s'affichera ici dès que nous aurons reçu votre paiement."),
+      el("p", {}, "Votre ticket s'affichera ici dès que nous aurons confirmé votre paiement."),
       el("a", { class: "btn-ticket btn-ticket-solid", target: "_blank", rel: "noopener",
-        href: lienMessage(`Bonjour, je vous écris pour ma réservation ${r.reference}, au nom de ${r.prenom} ${r.nom}.`) }, "Nous écrire sur WhatsApp"),
+        href: lienMessage(`Bonjour, merci de confirmer mon paiement pour la réservation ${r.reference}, au nom de ${r.prenom} ${r.nom}, afin que je puisse télécharger mon ticket.`) }, "Nous écrire sur WhatsApp"),
       el("button", { class: "btn-ticket r-second", onclick: () => location.reload() }, "Actualiser"));
   }
   if (r.statut === "annulee") {

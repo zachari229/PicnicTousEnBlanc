@@ -189,11 +189,11 @@
   const lienTicket = (r) => `${location.origin}/pages/ticket.html#${r.jeton}`;
   async function pageReservations(page) {
     let liste = await tout("reservations", "*,tickets(id,numero,code_court,statut,utilise_le,utilise_par)", "cree_le");
-    const cherche = el("input", { type: "search", placeholder: "Nom, téléphone ou référence", "aria-label": "Rechercher", oninput: () => afficher() });
+    const cherche = el("input", { type: "search", placeholder: "Nom, téléphone, vendeur, référence", "aria-label": "Rechercher", oninput: () => afficher() });
     const filtre = el("select", { "aria-label": "État", onchange: () => afficher() },
       el("option", { value: "" }, "Toutes"), Object.entries(ETATS).map(([k, v]) => el("option", { value: k }, v)));
     const zone = el("div");
-    page.append(el("div", { class: "tete" }, el("h1", {}, "Réservations"), bouton("Exporter la liste (Excel)", exporter, "second")),
+    page.append(el("div", { class: "tete" }, el("h1", {}, "Réservations"), el("div", { class: "actions" }, bouton("Ajouter", ajouter), bouton("Exporter la liste (Excel)", exporter, "second"))),
       el("div", { class: "bloc" }, el("div", { class: "filtres" }, cherche, filtre), zone));
     const recharger = async () => {
       liste = await tout("reservations", "*,tickets(id,numero,code_court,statut,utilise_le,utilise_par)", "cree_le");
@@ -203,7 +203,7 @@
     function afficher() {
       const q = cherche.value.trim().toLowerCase();
       const visibles = liste.filter((r) => (!filtre.value || r.statut === filtre.value)
-        && (!q || `${r.prenom} ${r.nom} ${r.reference} ${r.telephone}`.toLowerCase().includes(q) || (/^[\d\s+]+$/.test(q) && r.telephone.includes(q.replace(/\D/g, "")))));
+        && (!q || `${r.prenom} ${r.nom} ${r.reference} ${r.telephone || ""} ${r.vendeur_nom || ""} ${r.paiement_declare || ""}`.toLowerCase().includes(q) || (/^[\d\s+]+$/.test(q) && (r.telephone || "").includes(q.replace(/\D/g, "")))));
       zone.replaceChildren(...visibles.slice(0, 200).map(ligne),
         visibles.length > 200 ? el("p", { class: "aide" }, `200 premières sur ${visibles.length}. Utilisez la recherche.`) : "",
         visibles.length ? "" : el("p", { class: "centre aide" }, "Aucune réservation ici pour le moment."));
@@ -212,13 +212,39 @@
       const entres = r.tickets.filter((t) => t.statut === "utilise").length;
       return el("div", { class: "element sans" }, el("div", {},
         el("p", {}, el("span", { class: "titre" }, `${r.prenom} ${r.nom} `), el("span", { class: `etat ${r.statut}` }, ETATS[r.statut])),
-        el("p", {}, `${r.tarif_nom} × ${r.quantite}, ${montant(r.montant)}, +${r.telephone}`),
-        el("p", { class: "aide" }, `${r.reference}, le ${date(r.cree_le)}`, r.paiement_mode ? `, payé par ${r.paiement_mode}${r.paiement_reference ? ` (${r.paiement_reference})` : ""}` : "", entres ? `, ${entres} entrée(s)` : ""),
+        el("p", {}, `${r.tarif_nom} × ${r.quantite}, ${montant(r.montant)}${r.telephone ? `, +${r.telephone}` : ", sans téléphone"}`),
+        el("p", { class: "aide" }, `${r.reference}, le ${date(r.cree_le)}`, r.paiement_mode && r.confirmee_le ? `, payé par ${r.paiement_mode}${r.paiement_reference ? ` (${r.paiement_reference})` : ""}` : "", r.vendeur_nom && `, vendu par ${r.vendeur_nom}`, entres ? `, ${entres} entrée(s)` : ""),
+        r.statut === "en_attente" && el("p", {}, r.paiement_declare ? `Paiement ${r.paiement_mode || ""} à vérifier, référence : ` : "Aucune référence de paiement", r.paiement_declare && el("strong", {}, r.paiement_declare)),
         r.note && el("p", { class: "aide" }, `Note : ${r.note}`)),
       el("div", { class: "actions serre" },
         r.statut === "en_attente" && bouton("Valider le paiement", () => valider(r), "petit"),
-        r.statut === "confirmee" && el("a", { class: "bouton petit", target: "_blank", rel: "noopener", href: whatsapp(r) }, "Envoyer le ticket"),
+        r.statut === "confirmee" && el("a", { class: "bouton petit", target: "_blank", rel: "noopener", href: r.telephone ? whatsapp(r) : lienTicket(r) }, r.telephone ? "Envoyer le ticket" : "Voir le ticket"),
         bouton("Détails", () => details(r), "petit second"), bouton("Supprimer", () => supprimer(r), "petit danger")));
+    }
+    // Vente en espèces ou par carte : l'administrateur saisit la réservation lui-même
+    async function ajouter() {
+      const tarifs = await ok(sb.from("tarifs").select("id,nom,prix").eq("visible", true).order("ordre"));
+      const c = {
+        prenom: el("input", { id: "a-prenom", maxlength: "80", required: true }), nom: el("input", { id: "a-nom", maxlength: "80", required: true }),
+        tel: el("input", { id: "a-tel", type: "tel", maxlength: "25", required: true, placeholder: "+229 01 XX XX XX XX" }),
+        tarif: el("select", { id: "a-tarif" }, tarifs.map((t) => el("option", { value: t.id }, `${t.nom} : ${montant(t.prix)}`))),
+        quantite: el("input", { id: "a-quantite", type: "number", min: "1", max: "10", value: "1", required: true }),
+      };
+      const erreur = el("p", { class: "erreur", role: "alert" });
+      const d = fenetre("Ajouter une réservation", el("p", { class: "aide", style: "margin-bottom:14px" }, "Pour une personne qui paie en espèces ou autrement. Validez ensuite le paiement pour créer son ticket."), erreur,
+        el("form", { onsubmit: async (ev) => {
+          ev.preventDefault();
+          let tel = c.tel.value.replace(/\D/g, "").replace(/^00/, "");
+          if (/^01\d{8}$/.test(tel)) tel = `229${tel}`;
+          try {
+            await ok(sb.rpc("creer_reservation", { p_prenom: c.prenom.value, p_nom: c.nom.value, p_telephone: tel, p_tarif: c.tarif.value, p_quantite: Number(c.quantite.value) }));
+            d.close();
+            await recharger();
+            avis("Réservation ajoutée.");
+          } catch (e) { erreur.textContent = e.message; }
+        } }, [["prenom", "Prénom"], ["nom", "Nom"], ["tel", "Numéro WhatsApp"], ["tarif", "Billet"], ["quantite", "Nombre de billets"]].map(([k, nom]) =>
+          el("div", { class: "champ" }, el("label", { for: `a-${k}` }, nom), c[k])),
+          el("div", { class: "actions" }, el("button", { type: "button", class: "bouton second", onclick: () => d.close() }, "Retour"), el("button", { class: "bouton" }, "Ajouter"))));
     }
     async function supprimer(r) {
       const texte = `La réservation ${r.reference} de ${r.prenom} ${r.nom} sera effacée.${r.statut === "confirmee" ? " Elle est validée : ses tickets seront refusés à l'entrée." : ""} Cette action est irréversible.`;
@@ -232,10 +258,14 @@
 
     function valider(r) {
       const mode = el("select", { id: "mode" }, ["MTN Mobile Money", "Moov Money", "Celtiis Cash", "Espèces", "Autre"].map((m) => el("option", {}, m)));
-      const ref = el("input", { id: "ref", maxlength: "80" });
+      if (r.paiement_mode) mode.value = r.paiement_mode;
+      const ref = el("input", { id: "ref", maxlength: "80", value: r.paiement_declare || "" });
       const erreur = el("p", { class: "erreur", role: "alert" });
       const d = fenetre("Valider le paiement", erreur,
         el("p", { style: "margin-bottom:16px" }, `${r.prenom} ${r.nom}, ${r.quantite} × ${r.tarif_nom}${r.personnes > 1 ? ` (${r.quantite * r.personnes} personnes)` : ""} : ${montant(r.montant)}`),
+        el("p", { style: "margin-bottom:16px" }, r.paiement_declare
+          ? `Vérifiez d'abord dans vos SMS que vous avez bien reçu ${montant(r.montant)} avec la référence ${r.paiement_declare}.`
+          : `Vérifiez d'abord que vous avez bien reçu ${montant(r.montant)}.`),
         el("div", { class: "champ" }, el("label", { for: "mode" }, "Payé par"), mode),
         el("div", { class: "champ" }, el("label", { for: "ref" }, "Référence du paiement (facultatif)"), ref),
         el("div", { class: "actions" }, el("button", { class: "bouton second", onclick: () => d.close() }, "Retour"),
@@ -278,8 +308,8 @@
     function exporter() {
       // L'apostrophe empêche Excel d'exécuter une cellule qui commence comme une formule
       const cellule = (v) => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
-      const lignes = [["Référence", "Prénom", "Nom", "Téléphone", "Billet", "Billets", "Montant (XOF)", "État", "Payé par", "Référence paiement", "Codes tickets", "Entrées", "Date", "Note"],
-        ...liste.map((r) => [r.reference, r.prenom, r.nom, r.telephone, r.tarif_nom, r.quantite, r.montant, ETATS[r.statut], r.paiement_mode, r.paiement_reference,
+      const lignes = [["Référence", "Prénom", "Nom", "Téléphone", "Billet", "Billets", "Montant (XOF)", "État", "Payé par", "Vendeur", "Référence paiement", "Codes tickets", "Entrées", "Date", "Note"],
+        ...liste.map((r) => [r.reference, r.prenom, r.nom, r.telephone, r.tarif_nom, r.quantite, r.montant, ETATS[r.statut], r.paiement_mode, r.vendeur_nom, r.paiement_reference || r.paiement_declare,
           r.tickets.map((t) => WE.codeLisible(t.code_court)).join(" "), r.tickets.filter((t) => t.statut === "utilise").length, date(r.cree_le), r.note])];
       const url = URL.createObjectURL(new Blob(["\ufeff", lignes.map((l) => l.map(cellule).join(";")).join("\r\n")], { type: "text/csv" }));
       el("a", { href: url, download: "reservations-winner-events.csv" }).click();
@@ -291,7 +321,7 @@
   // ── Listes de contenu : même éditeur pour toutes ────────
   const LISTES = {
     partenaires: { titre: "Partenaires et sponsors", un: "Ajouter un partenaire", nom: (x) => x.nom, detail: (x) => `${x.type === "sponsor" ? "Sponsor" : "Partenaire"}${x.role ? `, ${x.role}` : ""}`, image: true,
-      champs: [["nom", "Nom", "texte", true], ["type", "Affiché comme", "choix", { partenaire: "Partenaire (page Partenaires)", sponsor: "Sponsor (page d'accueil)" }], ["role", "Métier ou fonction", "texte"], ["lien", "Site ou page (facultatif)", "url"], ["image_url", "Photo ou logo", "image"]] },
+      champs: [["nom", "Nom", "texte", true], ["type", "Affiché comme", "choix", { partenaire: "Partenaire (accueil et page Partenaires)", sponsor: "Sponsor (accueil seulement)" }], ["role", "Métier ou fonction", "texte"], ["lien", "Site ou page (facultatif)", "url"], ["image_url", "Photo ou logo", "image"]] },
     programme: { titre: "Programme", un: "Ajouter une activité", nom: (x) => x.titre, detail: (x) => x.description,
       champs: [["titre", "Titre", "texte", true], ["description", "Description", "long"]] },
     tarifs: { titre: "Billets et prix", un: "Ajouter un billet", nom: (x) => x.nom, detail: (x) => `${montant(x.prix)}, ${x.personnes > 1 ? `${x.personnes} personnes par billet, ` : ""}${x.places === null ? "vente sans limite" : `${x.places} billets en vente`}`,
@@ -569,7 +599,9 @@
     const e = await lireReglage("evenement");
     const defs = [["date", "Date", "date"], ["debut", "Heure de début", "time"], ["fin", "Heure de fin", "time"], ["lieu", "Lieu", "text"], ["email", "E-mail de contact", "email"],
       ["whatsapp", "Numéro WhatsApp, avec l'indicatif du pays", "tel"], ["facebook", "Lien Facebook", "url"], ["tiktok", "Lien TikTok", "url"],
-      ["paiement", "Consigne affichée après une réservation (facultatif)", "text"]];
+      ["paiement_mtn", "Numéro de paiement MTN", "tel"], ["paiement_moov", "Numéro de paiement Moov (vide : le client envoie vers un autre numéro)", "tel"],
+      ["paiement_celtiis", "Numéro de paiement Celtiis (vide : le client envoie vers un autre numéro)", "tel"], ["paiement_nom", "Nom affiché pour les paiements", "text"],
+      ["paiement", "Consigne de paiement en plus (facultatif)", "text"]];
     const c = Object.fromEntries(defs.map(([k, , t]) => [k, el("input", { id: `i-${k}`, type: t, value: e[k] || "" })]));
     const envoi = el("button", { class: "bouton" }, "Enregistrer");
     page.append(el("div", { class: "tete" }, el("h1", {}, "Informations pratiques")),
@@ -606,7 +638,7 @@
         }, "petit danger")))), l.length ? "" : el("p", { class: "aide" }, "Aucun accès créé."));
     };
     const nom = el("input", { id: "agent", maxlength: "80", placeholder: "Nom de la personne", required: true });
-    page.append(el("div", { class: "tete" }, el("h1", {}, "Équipe à l'entrée"), el("a", { class: "bouton", href: "/we-admin/scan.html" }, "Scanner avec ce téléphone")),
+    page.append(el("div", { class: "tete" }, el("h1", {}, "Équipe"), el("a", { class: "bouton", href: "/we-admin/scan.html" }, "Scanner avec ce téléphone")),
       el("div", { class: "bloc" }, el("h2", {}, "Donner un accès au scan"),
         el("p", { class: "aide", style: "margin-bottom:12px" }, "La personne reçoit un lien qui permet seulement de vérifier les tickets. Elle ne voit ni les ventes ni le reste de l'administration."),
         el("form", { onsubmit: async (ev) => {
@@ -621,7 +653,72 @@
             await recharger();
           } catch (e) { avis(e.message); }
         } }, el("label", { for: "agent" }, "Nom"), el("div", { class: "ligne", style: "flex-wrap:nowrap" }, nom, el("button", { class: "bouton" }, "Créer le lien")))),
-      el("div", { class: "bloc" }, el("h2", {}, "Accès créés"), zone));
+      el("div", { class: "bloc" }, el("h2", {}, "Accès au scan"), zone));
+    await recharger();
+    await blocVendeurs(page);
+  }
+
+  // ── Vendeurs partenaires (espèces) ──────────────────────
+  async function blocVendeurs(page) {
+    const zone = el("div");
+    const recharger = async () => {
+      const [l, ventes, remises] = await Promise.all([
+        ok(sb.from("vendeurs").select("id,nom,actif,cree_le,dernier_usage").order("cree_le")),
+        tout("reservations", "id,vendeur_id,quantite,montant,statut", "cree_le"),
+        tout("remises", "id,vendeur_id,montant", "cree_le"),
+      ]);
+      const somme = (t, c) => t.reduce((s, x) => s + x[c], 0);
+      zone.replaceChildren(...l.map((v) => {
+        const siennes = ventes.filter((r) => r.vendeur_id === v.id && r.statut === "confirmee");
+        const remis = somme(remises.filter((x) => x.vendeur_id === v.id), "montant");
+        const du = somme(siennes, "montant") - remis;
+        return el("div", { class: `element sans ${v.actif ? "" : "masque"}` },
+          el("div", {}, el("p", { class: "titre" }, v.nom),
+            el("p", {}, `${somme(siennes, "quantite")} billet(s) vendu(s), ${montant(somme(siennes, "montant"))} encaissés, ${montant(remis)} remis`),
+            el("p", {}, "À remettre : ", el("strong", {}, montant(du))),
+            el("p", { class: "aide" }, v.actif ? (v.dernier_usage ? `Dernier passage : ${date(v.dernier_usage)}` : "Lien pas encore ouvert") : "Accès coupé")),
+          el("div", { class: "actions serre" }, du > 0 && bouton("Argent reçu", () => argentRecu(v, du), "petit"),
+            bouton(v.actif ? "Couper l'accès" : "Rétablir", async () => {
+              await ok(sb.from("vendeurs").update({ actif: !v.actif }).eq("id", v.id));
+              await recharger();
+            }, "petit second"), bouton("Supprimer", async () => {
+              if (!(await confirmer("Supprimer ce vendeur ?", `Le lien de ${v.nom} ne marchera plus. Ses ventes et leurs tickets restent valables, mais le compte de l'argent remis est effacé.${du > 0 ? ` Il reste ${montant(du)} à remettre.` : ""}`, "Supprimer"))) return;
+              await ok(sb.from("vendeurs").delete().eq("id", v.id));
+              await recharger();
+            }, "petit danger")));
+      }), l.length ? "" : el("p", { class: "aide" }, "Aucun vendeur pour le moment."));
+    };
+    function argentRecu(v, du) {
+      const m = el("input", { id: "remise", type: "number", min: "1", max: String(du), value: String(du), required: true });
+      const erreur = el("p", { class: "erreur", role: "alert" });
+      const d = fenetre(`Argent reçu de ${v.nom}`, erreur, el("form", { onsubmit: async (ev) => {
+        ev.preventDefault();
+        try {
+          await ok(sb.from("remises").insert({ vendeur_id: v.id, montant: Number(m.value) }));
+          d.close();
+          await recharger();
+          avis("Somme enregistrée.");
+        } catch (e) { erreur.textContent = e.message; }
+      } }, el("div", { class: "champ" }, el("label", { for: "remise" }, "Montant reçu en XOF"), m),
+        el("div", { class: "actions" }, el("button", { type: "button", class: "bouton second", onclick: () => d.close() }, "Retour"), el("button", { class: "bouton" }, "Enregistrer"))));
+    }
+    const nom = el("input", { id: "vendeur", maxlength: "80", placeholder: "Nom du vendeur", required: true });
+    page.append(
+      el("div", { class: "bloc" }, el("h2", {}, "Donner un accès à la vente en espèces"),
+        el("p", { class: "aide", style: "margin-bottom:12px" }, "Le vendeur encaisse l'argent et crée un ticket valable aussitôt, sans votre validation. Donnez ce lien seulement à une personne de confiance."),
+        el("form", { onsubmit: async (ev) => {
+          ev.preventDefault();
+          try {
+            const jeton = await ok(sb.rpc("creer_vendeur", { p_nom: nom.value }));
+            const lien = `${location.origin}/we-admin/vente.html#${jeton}`;
+            fenetre(`Lien de vente de ${nom.value}`, el("p", {}, "Envoyez-le maintenant : il ne sera plus affiché ensuite."), el("p", { class: "lien-copie" }, lien),
+              el("div", { class: "actions" }, bouton("Copier", () => copier(lien), "second"),
+                el("a", { class: "bouton", target: "_blank", rel: "noopener", href: `https://wa.me/?text=${encodeURIComponent(`Votre lien personnel pour vendre les tickets du PicNic Tous en Blanc en espèces (ne le partagez pas) : ${lien}`)}` }, "Envoyer sur WhatsApp")));
+            nom.value = "";
+            await recharger();
+          } catch (e) { avis(e.message); }
+        } }, el("label", { for: "vendeur" }, "Nom"), el("div", { class: "ligne", style: "flex-wrap:nowrap" }, nom, el("button", { class: "bouton" }, "Créer le lien")))),
+      el("div", { class: "bloc" }, el("h2", {}, "Vendeurs"), zone));
     await recharger();
   }
 
@@ -629,7 +726,7 @@
   // Nom court et dessin : la barre d'icônes en bas de l'écran, sur téléphone
   const ICONES = {
     reservations: ["Résa", "M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"],
-    entree: ["Entrée", "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8"],
+    entree: ["Équipe", "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8"],
     galerie: ["Galerie", "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01"],
     partenaires: ["Parten.", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20c0-4 2.5-6 6-6s6 2 6 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5c2 .8 3 2.7 3 5.5"],
     programme: ["Progr.", "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],
@@ -648,7 +745,7 @@
     return s;
   }
   const PAGES = {
-    accueil: ["Tableau de bord", pageAccueil], reservations: ["Réservations", pageReservations], entree: ["Équipe à l'entrée", pageEntree],
+    accueil: ["Tableau de bord", pageAccueil], reservations: ["Réservations", pageReservations], entree: ["Équipe : entrée et vente", pageEntree],
     galerie: ["Galerie", pageGalerie], partenaires: ["Partenaires", pageListe("partenaires")], programme: ["Programme", pageListe("programme")],
     tarifs: ["Billets et prix", pageListe("tarifs")], faq: ["Questions fréquentes", pageListe("faq")],
     textes: ["Textes et images", pageTextes], infos: ["Informations", pageInfos],

@@ -734,40 +734,148 @@ nav {
     text-align: center;
 }
 
-.sponsors-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 44px;
+.defile {
+    overflow: hidden;
+    margin-top: 36px;
+    padding: 8px 0;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-.sponsor-box {
+.defile[hidden] {
+    display: none;
+}
+
+.defile-piste {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: defile 24s linear infinite;
+}
+
+/* Chaque groupe remplit au moins la largeur visible, même avec un seul partenaire */
+.defile-groupe {
+    flex: 1 0 auto;
+    min-width: 50%;
+    display: flex;
+    justify-content: space-around;
+}
+
+/* Pause sous la souris ; pas au toucher, où le survol resterait bloqué */
+@media (hover: hover) {
+    .defile:hover .defile-piste {
+        animation-play-state: paused;
+    }
+}
+
+.defile:focus-within .defile-piste {
+    animation-play-state: paused;
+}
+
+@keyframes defile {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.defile-carte {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 10px;
+    padding: 12px 22px 12px 12px;
     background: var(--blanc);
     border: 1.5px solid var(--vert-mid);
     border-radius: 14px;
-    width: 150px;
-    height: 78px;
+    text-align: left;
+    text-decoration: none;
+    color: var(--texte-sombre);
+}
+
+a.defile-carte:hover {
+    border-color: var(--vert);
+}
+
+.defile-image {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.defile-logo {
+    width: auto;
+    min-width: 64px;
+    max-width: 130px;
+    object-fit: contain;
+    object-position: center;
+}
+
+.defile-initiales {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--texte-muted);
-    transition: all 0.25s;
+    background: var(--vert-fonce);
+    color: var(--jaune);
+    font-size: 22px;
+    font-weight: 700;
 }
 
-.sponsor-box:hover {
-    border-color: var(--vert);
-    color: var(--vert);
-    box-shadow: 0 4px 16px rgba(30, 125, 75, 0.1);
+.defile-texte strong,
+.defile-texte span {
+    display: block;
+    white-space: nowrap;
+}
+
+.defile-texte strong {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.defile-texte span {
+    font-size: 15px;
+    color: var(--texte-mid);
+}
+
+/* Appareil réglé pour réduire les animations : liste fixe, sans doublon */
+@media (prefers-reduced-motion: reduce) {
+    .defile-piste {
+        animation: none;
+        width: auto;
+        min-width: 0;
+    }
+
+    .defile-groupe {
+        flex: 1;
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+        row-gap: 16px;
+    }
+
+    .defile-groupe[aria-hidden] {
+        display: none;
+    }
 }
 
 .sponsor-join {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    margin-top: 28px;
+    padding: 12px 28px;
     border: 2px dashed var(--jaune);
-    color: var(--vert);
-    cursor: pointer;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--vert-fonce);
     background: var(--jaune-pale);
+    transition: all 0.25s;
 }
 
 .sponsor-join:hover {
@@ -1459,12 +1567,6 @@ footer {
         text-align: center;
     }
 
-    /* ── Sponsors ── */
-    .sponsor-box {
-        width: 130px;
-        height: 68px;
-    }
-
     /* ── FAQ ── */
     .billet-faq {
         padding: 60px 5%;
@@ -1618,17 +1720,6 @@ footer {
         padding-left: 16px;
     }
 
-    /* ── Sponsors ── */
-    .sponsors-grid {
-        gap: 10px;
-    }
-
-    .sponsor-box {
-        width: calc(50% - 8px);
-        height: 64px;
-        font-size: 13px;
-    }
-
     /* ── FAQ ── */
     .billet-faq {
         padding: 50px 4%;
@@ -1703,10 +1794,6 @@ footer {
 /* ========================
    CORRECTIONS
 ======================== */
-a.sponsor-box {
-    text-decoration: none;
-}
-
 .footer-bottom-logo {
     font-size: 14px;
     color: rgba(255, 255, 255, 0.55);
@@ -1730,8 +1817,6 @@ a.sponsor-box {
 .galerie-thumb .we-media { object-fit: cover; }
 .galerie-thumb .we-play { position: relative; z-index: 1; }
 .we-vide { text-align: center; padding: 40px 0; font-size: 18px; }
-.sponsor-logo { max-width: 100%; max-height: 72px; object-fit: contain; }
-a.sponsor-box { text-decoration: none; }
 .social-btn[hidden] { display: none; }
 .dl-bandeau { max-width: 720px; margin: 22px auto 0; text-align: center; }
 .dl-etat { margin-bottom: 12px; line-height: 1.5; }
