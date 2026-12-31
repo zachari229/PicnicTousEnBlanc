@@ -4,15 +4,7 @@
   const { el } = WE;
   const $ = (s) => document.querySelector(s);
 
-  function texteRiche(cible, texte) {
-    cible.replaceChildren(
-      ...texte.split("\n").flatMap((ligne, i) => [
-        ...(i ? [el("br")] : []),
-        ...ligne.split(/(\*[^*]+\*)/).filter(Boolean).map((p) =>
-          /^\*[^*]+\*$/.test(p) ? el("em", {}, p.slice(1, -1)) : p),
-      ]),
-    );
-  }
+  const texteRiche = window.WE_TEXTE;
 
   const heure = (h) => h.replace(":", "h");
   function infosEvenement(e) {
@@ -147,13 +139,16 @@
   }
 
   async function charger() {
-    if (!WE.pret) return;
+    if (!WE.pret) return window.WE_FOND?.appliquer();
+    // Réseau très lent : la vidéo n'attend pas la base plus de 4 secondes
+    setTimeout(() => window.WE_FOND?.appliquer(), 4000);
     const taches = [
       WE.lire("reglages").then((lignes) => {
         reglages = Object.fromEntries(lignes.map((l) => [l.cle, l.valeur]));
         window.WE_REGLAGES = reglages;
         appliquerReglages();
-      }),
+        window.WE_FOND?.appliquer(reglages.accueil);
+      }).catch((e) => { window.WE_FOND?.appliquer(); throw e; }),
     ];
     const si = (selecteur, table, afficher) => {
       if ($(selecteur)) taches.push(WE.lire(table).then(afficher));

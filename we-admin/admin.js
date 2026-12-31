@@ -443,6 +443,82 @@
   const lireReglage = async (cle) => (await ok(sb.from("reglages").select("valeur").eq("cle", cle).maybeSingle()))?.valeur || {};
   const ecrireReglage = (cle, valeur) => ok(sb.from("reglages").upsert({ cle, valeur }));
 
+  // Fond de l'accueil : les photos ou une vidéo. Lu par js/fond.js sur le site
+  async function blocFond() {
+    let r = await lireReglage("accueil");
+    const sauver = async (change) => {
+      r = { ...(await lireReglage("accueil")), ...change }; // relu pour ne rien écraser
+      await ecrireReglage("accueil", r);
+      avis("Enregistré. Le site est à jour.");
+    };
+    const mode = () => (r.mode === "images" ? "images" : "video");
+    const reglagesVideo = el("div");
+    const choix = [["video", "Vidéo"], ["images", "Photos"]].map(([cle, nom]) => {
+      const b = el("button", { type: "button", class: "bouton second", onclick: agir(async () => { await sauver({ mode: cle }); marquer(); }) }, nom);
+      b.dataset.mode = cle;
+      return b;
+    });
+    const marquer = () => {
+      choix.forEach((b) => {
+        const actif = b.dataset.mode === mode();
+        b.classList.toggle("second", !actif);
+        b.setAttribute("aria-pressed", String(actif));
+      });
+      reglagesVideo.hidden = mode() !== "video";
+    };
+
+    const apercu = el("video", { controls: true, playsinline: true, preload: "metadata", class: "apercu-video" });
+    const origine = bouton("Remettre la vidéo d'origine", async () => {
+      const ancien = [r.video_chemin, r.affiche_chemin];
+      await sauver({ video_url: null, video_chemin: null, affiche_url: null, affiche_chemin: null });
+      montrer();
+      for (const c of ancien) await effacerFichier(c);
+    }, "petit second");
+    const montrer = () => {
+      apercu.src = r.video_url || "/video/accueil-telephone.mp4";
+      apercu.poster = r.video_url ? r.affiche_url || "" : "/video/accueil-telephone.jpg";
+      origine.hidden = !r.video_url;
+    };
+    const fichier = el("input", { type: "file", id: "f-video", accept: "video/mp4,video/webm,video/quicktime", onchange: agir(async () => {
+      const f = fichier.files[0];
+      if (!f) return;
+      fichier.value = "";
+      if (f.size > 20 * 1024 * 1024) throw new Error("Cette vidéo dépasse 20 Mo : elle serait trop lente sur téléphone. Raccourcissez-la à 30 secondes environ.");
+      avis("Envoi de la vidéo…");
+      const image = await affiche(f);
+      const ancien = [r.video_chemin, r.affiche_chemin];
+      const video = await deposer("medias", f, "site", f.name);
+      let vignette = null;
+      try {
+        if (image) vignette = await deposer("medias", image, "site", f.name);
+        await sauver({ video_url: adresse(video), video_chemin: video, affiche_url: vignette && adresse(vignette), affiche_chemin: vignette });
+      } catch (e) { await effacerFichier(video); await effacerFichier(vignette); throw e; }
+      montrer();
+      for (const c of ancien) await effacerFichier(c);
+    }) });
+    const flou = el("select", { id: "f-flou", onchange: agir(() => sauver({ flou: flou.value })) },
+      [["aucun", "Aucun"], ["leger", "Léger"], ["fort", "Fort"]].map(([v, t]) => el("option", { value: v, selected: (r.flou || "leger") === v }, t)));
+    const son = el("input", { type: "checkbox", id: "f-son", checked: r.son !== false, onchange: agir(() => sauver({ son: son.checked })) });
+    // Une phrase par bloc, séparée par une ligne vide ; une phrase peut tenir sur plusieurs lignes
+    const PHRASES = "La danse, la musique\net une *ambiance*\nqui ne retombe pas\n\nUn grand pique-nique,\ndes *amis*,\ndes saveurs\n\nViens en *blanc*,\nrepars avec\ndes souvenirs";
+    const phrases = el("textarea", { id: "f-phrases", rows: "9" }, r.phrases ? r.phrases.join("\n\n") : PHRASES);
+    reglagesVideo.append(
+      el("div", { class: "champ" }, el("label", { for: "f-video" }, "Vidéo affichée en arrière-plan"), apercu, fichier,
+        el("p", { class: "aide" }, "MP4, 20 Mo au plus, 30 secondes environ. Elle démarre sans le son : les navigateurs l'imposent."), origine),
+      el("div", { class: "champ" }, el("label", { for: "f-flou" }, "Flou de la vidéo"), flou),
+      el("div", { class: "champ" }, el("label", { class: "coche", for: "f-son" }, son, "Montrer le bouton « Activer le son »")),
+      el("div", { class: "champ" }, el("label", { for: "f-phrases" }, "Phrases qui défilent après le grand titre"), phrases,
+        el("p", { class: "aide" }, "Laissez une ligne vide entre deux phrases. Videz tout pour garder seulement le grand titre."),
+        el("div", { class: "ligne", style: "margin-top:10px" }, bouton("Enregistrer les phrases", () =>
+          sauver({ phrases: phrases.value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) }), "petit"),
+          bouton("Remettre les phrases d'origine", async () => { await sauver({ phrases: null }); phrases.value = PHRASES; }, "petit second"))));
+    marquer();
+    montrer();
+    return el("div", { class: "bloc" }, el("h2", {}, "Accueil : photos ou vidéo"),
+      el("p", { class: "aide", style: "margin-bottom:12px" }, "Les photos restent enregistrées quand la vidéo est affichée, et inversement."),
+      el("div", { class: "ligne", style: "margin-bottom:16px" }, choix), reglagesVideo);
+  }
+
   async function pageTextes(page) {
     const zones = await lireReglage("zones");
     // Le contenu d'origine sert de modèle quand rien n'a été modifié
@@ -457,7 +533,8 @@
       return c.textContent.replace(/\s+/g, " ").replace(/ ?\u0001 ?/g, "\n").trim();
     };
     page.append(el("div", { class: "tete" }, el("h1", {}, "Textes et images")),
-      el("p", { class: "aide", style: "margin-bottom:16px" }, "Dans un texte, entourez un mot d'étoiles pour le mettre en couleur : *blanc*."));
+      el("p", { class: "aide", style: "margin-bottom:16px" }, "Dans un texte, entourez un mot d'étoiles pour le mettre en couleur : *blanc*."),
+      await blocFond());
     for (const z of window.WE_ZONES) {
       const id = `z-${z.cle}`;
       const sauver = async (v) => {

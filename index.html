@@ -16,13 +16,17 @@
     <!-- ========================
        HERO
   ======================== -->
-    <section class="hero">
+    <section class="hero" data-fond="video">
+      <!-- Rempli par js/fond.js quand la vidéo est choisie dans /we-admin -->
+      <div class="hero-video" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="hero-content">
+          <div class="hero-titres">
           <h1>
             Le rassemblement<br />en <em>blanc</em><br />des esprits libres et
             élégants
           </h1>
+          </div>
           <p class="hero-sub">
             PicNic Tous en Blanc. Un moment de partage, de culture, dans une
             ambiance chic et conviviale.
@@ -55,16 +59,16 @@
             <div class="num">Acte 03</div>
           </div>
           <div class="hero-img-box img1">
-            <img src="Image/enven1.jpeg" alt="" />
+            <img src="Image/enven1.jpeg" alt="" loading="lazy" />
           </div>
           <div class="hero-img-box img2">
-            <img src="Image/enven2.jpeg" alt="" />
+            <img src="Image/enven2.jpeg" alt="" loading="lazy" />
           </div>
           <div class="hero-img-box img3">
-            <img src="Image/enven3.jpeg" alt="" />
+            <img src="Image/enven3.jpeg" alt="" loading="lazy" />
           </div>
           <div class="hero-img-box img4">
-            <img src="Image/enven4.jpeg" alt="" />
+            <img src="Image/enven4.jpeg" alt="" loading="lazy" />
           </div>
         </div>
       </div>
@@ -288,6 +292,7 @@
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/zones.js"></script>
+    <script src="js/fond.js"></script>
     <script src="js/contenu.js"></script>
   </body>
 </html>

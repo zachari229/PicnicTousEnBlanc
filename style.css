@@ -1753,3 +1753,217 @@ a.sponsor-box { text-decoration: none; }
 .dl-fenetre label { display: block; font-weight: 600; margin: 18px 0 6px; }
 .dl-fenetre input { width: 100%; font: inherit; font-size: 22px; letter-spacing: 2px; text-align: center; text-transform: uppercase; padding: 12px; border: 1.5px solid #8fb8a0; border-radius: 10px; margin-bottom: 14px; }
 .dl-fenetre .dl-bouton { width: 100%; margin-bottom: 10px; }
+
+/* ========================
+   ACCUEIL : VIDÉO EN FOND
+   (choix images ou vidéo dans /we-admin)
+======================== */
+.hero-video {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--noir) url("video/accueil-ordinateur.jpg") center / cover;
+}
+
+.hero-video video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s;
+}
+
+.hero-video video.prete {
+    opacity: 1;
+}
+
+/* Voile vert : garde les textes lisibles sur toutes les images */
+.hero-video::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 32, 19, 0.52) 0%, rgba(8, 32, 19, 0.38) 45%, rgba(8, 32, 19, 0.7) 100%);
+}
+
+.hero[data-fond="video"] {
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.hero[data-fond="video"] .hero-video {
+    display: block;
+}
+
+/* Agrandi un peu pour cacher les bords adoucis par le flou */
+.hero[data-flou="leger"] .hero-video video {
+    filter: blur(2.5px);
+    transform: scale(1.03);
+}
+
+.hero[data-flou="fort"] .hero-video video {
+    filter: blur(7px);
+    transform: scale(1.07);
+}
+
+.hero[data-fond="video"] .hero-inner {
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    gap: 26px;
+    text-align: center;
+}
+
+.hero[data-fond="video"] .hero-content {
+    flex: none;
+    width: 100%;
+    max-width: 860px;
+}
+
+.hero[data-fond="video"] .hero-image {
+    order: -1;
+    width: auto;
+    height: auto;
+    margin: 0;
+}
+
+.hero[data-fond="video"] .hero-img-box {
+    display: none;
+}
+
+.hero[data-fond="video"] .hero-img-badge {
+    position: static;
+    padding: 9px 18px;
+    box-shadow: none;
+}
+
+.hero[data-fond="video"] .hero-img-badge .num {
+    font-size: 19px;
+}
+
+.hero[data-fond="video"] .hero-sub {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.hero[data-fond="video"] .hero-meta {
+    background: rgba(8, 32, 19, 0.55);
+    text-align: left;
+}
+
+.hero[data-fond="video"] .hero-btns {
+    justify-content: center;
+}
+
+.hero-titres {
+    display: grid;
+    align-items: center;
+}
+
+.hero-titres > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.7s, transform 0.7s;
+}
+
+.hero .hero-phrase {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4.0vw, 60px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    color: var(--blanc);
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateY(45px);
+}
+
+.hero-phrase em {
+    color: var(--jaune);
+    font-style: normal;
+}
+
+.hero .hero-phrase.active {
+    opacity: 1;
+    transform: none;
+}
+
+.hero-titres > .sortie,
+.hero .hero-phrase.sortie {
+    opacity: 0;
+    transform: translateY(-45px);
+}
+
+/* À gauche : le bouton « Réserver » flottant occupe la droite */
+.hero-commandes {
+    position: absolute;
+    left: 5%;
+    bottom: 22px;
+    z-index: 2;
+    display: flex;
+    gap: 10px;
+}
+
+.hero-commandes button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 22px;
+    background: rgba(8, 32, 19, 0.7);
+    color: var(--blanc);
+    font: 600 14px 'Outfit', sans-serif;
+    cursor: pointer;
+}
+
+.hero-commandes .court {
+    display: none;
+}
+
+.hero-commandes button:hover {
+    border-color: var(--jaune);
+}
+
+.hero-commandes button:focus-visible {
+    outline: 3px solid var(--jaune);
+    outline-offset: 2px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .hero-video {
+        background-image: url("video/accueil-telephone.jpg");
+    }
+}
+
+@media (max-width: 768px) {
+    .hero .hero-phrase {
+        font-size: clamp(32px, 7vw, 48px);
+    }
+
+    /* De part et d'autre du badge, visibles sans défiler */
+    .hero-commandes {
+        right: 5%;
+        top: 84px;
+        bottom: auto;
+        justify-content: space-between;
+    }
+
+    .hero-commandes .long {
+        display: none;
+    }
+
+    .hero-commandes .court {
+        display: inline;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero .hero-phrase {
+        font-size: clamp(28px, 8vw, 40px);
+        letter-spacing: -0.5px;
+    }
+}

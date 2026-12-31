@@ -36,6 +36,15 @@ const WE = (() => {
     return e;
   }
 
+  // *mot* devient coloré, un retour à la ligne est conservé
+  window.WE_TEXTE = (cible, texte) => cible.replaceChildren(
+    ...texte.split("\n").flatMap((ligne, i) => [
+      ...(i ? [el("br")] : []),
+      ...ligne.split(/(\*[^*]+\*)/).filter(Boolean).map((p) =>
+        /^\*[^*]+\*$/.test(p) ? el("em", {}, p.slice(1, -1)) : p),
+    ]),
+  );
+
   return {
     pret,
     el,
