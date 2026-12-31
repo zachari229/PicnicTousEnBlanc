@@ -188,7 +188,7 @@
   const ETATS = { en_attente: "À valider", confirmee: "Validée", annulee: "Annulée" };
   const lienTicket = (r) => `${location.origin}/pages/ticket.html#${r.jeton}`;
   async function pageReservations(page) {
-    let liste = await tout("reservations", "*,tickets(id,numero,code_court,statut,utilise_le,utilise_par)", "cree_le");
+    let liste = await tout("reservations", "*,tickets(id,numero,code_court,statut,utilise_le,utilise_par),preuves(taille)", "cree_le");
     const cherche = el("input", { type: "search", placeholder: "Nom, téléphone, vendeur, référence", "aria-label": "Rechercher", oninput: () => afficher() });
     const filtre = el("select", { "aria-label": "État", onchange: () => afficher() },
       el("option", { value: "" }, "Toutes"), Object.entries(ETATS).map(([k, v]) => el("option", { value: k }, v)));
@@ -196,7 +196,7 @@
     page.append(el("div", { class: "tete" }, el("h1", {}, "Réservations"), el("div", { class: "actions" }, bouton("Ajouter", ajouter), bouton("Exporter la liste (Excel)", exporter, "second"))),
       el("div", { class: "bloc" }, el("div", { class: "filtres" }, cherche, filtre), zone));
     const recharger = async () => {
-      liste = await tout("reservations", "*,tickets(id,numero,code_court,statut,utilise_le,utilise_par)", "cree_le");
+      liste = await tout("reservations", "*,tickets(id,numero,code_court,statut,utilise_le,utilise_par),preuves(taille)", "cree_le");
       afficher();
     };
 
@@ -214,7 +214,7 @@
         el("p", {}, el("span", { class: "titre" }, `${r.prenom} ${r.nom} `), el("span", { class: `etat ${r.statut}` }, ETATS[r.statut])),
         el("p", {}, `${r.tarif_nom} × ${r.quantite}, ${montant(r.montant)}${r.telephone ? `, +${r.telephone}` : ", sans téléphone"}`),
         el("p", { class: "aide" }, `${r.reference}, le ${date(r.cree_le)}`, r.paiement_mode && r.confirmee_le ? `, payé par ${r.paiement_mode}${r.paiement_reference ? ` (${r.paiement_reference})` : ""}` : "", r.vendeur_nom && `, vendu par ${r.vendeur_nom}`, entres ? `, ${entres} entrée(s)` : ""),
-        r.statut === "en_attente" && el("p", {}, r.paiement_declare ? `Paiement ${r.paiement_mode || ""} à vérifier, référence : ` : "Aucune référence de paiement", r.paiement_declare && el("strong", {}, r.paiement_declare)),
+        r.statut === "en_attente" && el("p", {}, r.preuves ? `Paiement ${r.paiement_mode || ""} à vérifier, capture jointe` : r.paiement_declare ? `Paiement ${r.paiement_mode || ""} à vérifier, référence : ` : "Aucune preuve de paiement", r.paiement_declare && el("strong", {}, r.paiement_declare)),
         r.note && el("p", { class: "aide" }, `Note : ${r.note}`)),
       el("div", { class: "actions serre" },
         r.statut === "en_attente" && bouton("Valider le paiement", () => valider(r), "petit"),
@@ -256,6 +256,17 @@
     const whatsapp = (r) => `https://wa.me/${r.telephone}?text=${encodeURIComponent(
       `Bonjour ${r.prenom}, votre paiement est bien reçu. Voici ${r.quantite * r.personnes > 1 ? `vos ${r.quantite * r.personnes} tickets` : "votre ticket"} pour le PicNic Tous en Blanc : ${lienTicket(r)}\nPrésentez le QR code à l'entrée. À bientôt !`)}`;
 
+    // Capture d'écran jointe par le client, chargée seulement quand on ouvre la réservation
+    function capture(r) {
+      if (!r.preuves) return "";
+      const zone = el("div", { class: "preuve" }, el("p", { class: "aide" }, "Chargement de la capture…"));
+      ok(sb.from("preuves").select("image").eq("reservation_id", r.id).single()).then((p) => {
+        const image = el("img", { src: `data:image/jpeg;base64,${p.image}`, alt: "Capture d'écran du paiement" });
+        zone.replaceChildren(el("button", { type: "button", "aria-label": "Agrandir la capture", onclick: () => zone.classList.toggle("grande") }, image),
+          el("p", { class: "aide" }, "Touchez l'image pour l'agrandir."));
+      }).catch((e) => zone.replaceChildren(el("p", { class: "erreur" }, e.message)));
+      return zone;
+    }
     function valider(r) {
       const mode = el("select", { id: "mode" }, ["MTN Mobile Money", "Moov Money", "Celtiis Cash", "Espèces", "Autre"].map((m) => el("option", {}, m)));
       if (r.paiement_mode) mode.value = r.paiement_mode;
@@ -263,9 +274,10 @@
       const erreur = el("p", { class: "erreur", role: "alert" });
       const d = fenetre("Valider le paiement", erreur,
         el("p", { style: "margin-bottom:16px" }, `${r.prenom} ${r.nom}, ${r.quantite} × ${r.tarif_nom}${r.personnes > 1 ? ` (${r.quantite * r.personnes} personnes)` : ""} : ${montant(r.montant)}`),
+        capture(r),
         el("p", { style: "margin-bottom:16px" }, r.paiement_declare
           ? `Vérifiez d'abord dans vos SMS que vous avez bien reçu ${montant(r.montant)} avec la référence ${r.paiement_declare}.`
-          : `Vérifiez d'abord que vous avez bien reçu ${montant(r.montant)}.`),
+          : `Vérifiez d'abord sur votre compte ou dans vos SMS que vous avez bien reçu ${montant(r.montant)}. Une capture peut être modifiée.`),
         el("div", { class: "champ" }, el("label", { for: "mode" }, "Payé par"), mode),
         el("div", { class: "champ" }, el("label", { for: "ref" }, "Référence du paiement (facultatif)"), ref),
         el("div", { class: "actions" }, el("button", { class: "bouton second", onclick: () => d.close() }, "Retour"),
@@ -283,7 +295,8 @@
       const note = el("textarea", { id: "note", maxlength: "500" }, r.note);
       const fini = async (texte) => { d.close(); await recharger(); avis(texte); };
       const d = fenetre(`${r.prenom} ${r.nom}`,
-        el("p", {}, `${r.reference}, ${ETATS[r.statut].toLowerCase()}, +${r.telephone}`),
+        el("p", {}, `${r.reference}, ${ETATS[r.statut].toLowerCase()}, ${r.telephone ? `+${r.telephone}` : "sans téléphone"}`),
+        capture(r),
         el("div", {}, r.tickets.sort((a, b) => a.numero - b.numero).map((t) => el("div", { class: "element sans" },
           el("div", {}, el("p", {}, `Ticket ${t.numero} : ${WE.codeLisible(t.code_court)}`),
             el("p", { class: "aide" }, { valide: "Pas encore utilisé", annule: "Annulé", utilise: `Entré le ${t.utilise_le && date(t.utilise_le)} (${t.utilise_par})` }[t.statut])),

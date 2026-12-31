@@ -118,7 +118,24 @@
     const montant = t.prix * d.quantite;
     const alerte = el("p", { class: "r-erreur", role: "alert" });
     const envoi = el("button", { class: "btn-ticket btn-ticket-solid" }, "J'ai payé, enregistrer ma réservation");
-    const ref = el("input", { id: "r-ref", required: true, maxlength: "60", autocomplete: "off", autocapitalize: "characters", spellcheck: "false" });
+    let capture = "";
+    const apercu = el("img", { class: "r-apercu", alt: "Votre capture d'écran", hidden: true });
+    const nomBouton = el("span", {}, "Choisir la capture d'écran");
+    const fichier = el("input", { id: "r-capture", type: "file", accept: "image/*", onchange: async () => {
+      if (!fichier.files[0]) return;
+      alerte.textContent = "";
+      capture = "";
+      apercu.hidden = true;
+      nomBouton.textContent = "Préparation de l'image…";
+      try {
+        const image = await alleger(fichier.files[0]);
+        apercu.src = image;
+        apercu.hidden = false;
+        capture = image.split(",")[1];
+      } catch { alerte.textContent = "Cette image n'est pas lisible. Choisissez une autre capture d'écran."; }
+      nomBouton.textContent = capture ? "Changer la capture" : "Choisir la capture d'écran";
+      fichier.value = "";
+    } });
     const ligne = (nom, valeur, aCopier) => el("div", { class: "r-info" }, el("span", {}, nom), el("strong", {}, valeur),
       aCopier && el("button", { type: "button", onclick: async (ev) => {
         const b = ev.currentTarget;
@@ -146,20 +163,19 @@
         alerte.textContent = "Choisissez votre opérateur de paiement.";
         return;
       }
-      const code = ref.value.replace(/[^0-9a-z]/gi, "");
-      if (code.length < 6 || code.replace(/\D/g, "").length < 4) {
-        alerte.textContent = "Recopiez la référence de la transaction, écrite dans le SMS de confirmation du paiement.";
+      if (!capture) {
+        alerte.textContent = "Ajoutez la capture d'écran de votre paiement.";
         return;
       }
       envoi.disabled = true;
       envoi.textContent = "Enregistrement…";
       try {
         const r = await WE.rpc("creer_reservation", {
-          p_prenom: d.prenom, p_nom: d.nom, p_telephone: d.tel, p_tarif: d.tarif, p_quantite: d.quantite, p_paiement: code,
+          p_prenom: d.prenom, p_nom: d.nom, p_telephone: d.tel, p_tarif: d.tarif, p_quantite: d.quantite, p_capture: capture,
           p_operateur: { mtn: "MTN Mobile Money", moov: "Moov Money", celtiis: "Celtiis Cash" }[d.operateur],
         });
         garder(null);
-        confirmer(r, `${d.prenom} ${d.nom}`, `${code.toUpperCase()} (${OPERATEURS.find(([cle]) => cle === d.operateur)[1]})`);
+        confirmer(r, `${d.prenom} ${d.nom}`, OPERATEURS.find(([cle]) => cle === d.operateur)[1]);
       } catch (err) {
         alerte.textContent = err.message;
         envoi.disabled = false;
@@ -177,21 +193,42 @@
       envoiAutre,
       !numeros.length && el("p", {}, whatsapp("Bonjour, je souhaite payer ma réservation. Quel est le numéro de paiement ?", "Demandez-nous le numéro de paiement sur WhatsApp.")),
       e.paiement && el("p", {}, e.paiement),
-      el("div", { class: "r-champ" }, el("label", { for: "r-ref" }, "3. Recopiez la référence de la transaction"), ref,
-        el("p", { class: "r-aide" }, "Elle est dans le SMS de confirmation de votre opérateur (« ID » ou « Réf »). Ne donnez jamais votre code secret.")),
+      el("div", { class: "r-champ" }, el("p", {}, el("strong", {}, "3. Ajoutez la capture d'écran du paiement")),
+        apercu, el("label", { class: "btn-ticket r-second r-fichier" }, fichier, nomBouton),
+        el("p", { class: "r-aide" }, "Faites une capture du message ou du SMS qui confirme le paiement. Le montant et la date doivent se lire. Seul l'organisateur la voit. Ne montrez jamais votre code secret.")),
       alerte, envoi,
       el("button", { type: "button", class: "btn-ticket r-second", onclick: () => { garder(null); montrer(form); } }, "Modifier mes informations"),
-      el("p", { class: "r-aide" }, "Autre moyen de paiement ou référence introuvable ? ",
+      el("p", { class: "r-aide" }, "Autre moyen de paiement ou capture impossible ? ",
         whatsapp(`Bonjour, j'ai une question sur le paiement de ma réservation : ${d.prenom} ${d.nom}, ${t.nom} × ${d.quantite}, ${WE.montant(montant)}.`, "Écrivez-nous sur WhatsApp"), ".")));
   }
 
-  function confirmer(r, nom, paiement) {
+  // Image réduite avant l'envoi : rapide même avec une connexion lente
+  async function alleger(f) {
+    const img = new Image();
+    img.src = URL.createObjectURL(f);
+    try {
+      await img.decode();
+      for (const [cote, qualite] of [[1500, 0.7], [1200, 0.6], [900, 0.5], [700, 0.4]]) {
+        const e = Math.min(1, cote / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = el("canvas", { width: String(Math.max(1, Math.round(img.naturalWidth * e))), height: String(Math.max(1, Math.round(img.naturalHeight * e))) });
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        const image = c.toDataURL("image/jpeg", qualite);
+        if (image.length < 270000) return image;
+      }
+      throw new Error("trop lourde");
+    } finally { URL.revokeObjectURL(img.src); }
+  }
+
+  function confirmer(r, nom, operateur) {
     const lien = new URL(`ticket.html#${r.jeton}`, location.href).href;
     try { localStorage.setItem("we-reservation", r.jeton); } catch { /* navigation privée */ }
     const texte = [
       "Bonjour, je viens de payer ma réservation sur le site Winner Event's. Merci de confirmer mon paiement pour que je puisse télécharger mon ticket.",
       `Réservation : ${r.reference}`, `Nom : ${nom}`, `Billet : ${r.tarif} × ${r.quantite}`,
-      `Montant payé : ${WE.montant(r.montant)}`, `Référence de la transaction : ${paiement}`,
+      `Montant payé : ${WE.montant(r.montant)}`, `Payé avec : ${operateur}`, "La capture d'écran du paiement est jointe à ma réservation.",
     ].join("\n");
     montrer(el("div", { class: "r-form r-fini", tabindex: "-1" },
       el("h2", {}, "Réservation enregistrée"),
