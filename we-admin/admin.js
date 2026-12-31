@@ -215,10 +215,17 @@
         el("p", {}, `${r.tarif_nom} × ${r.quantite}, ${montant(r.montant)}, +${r.telephone}`),
         el("p", { class: "aide" }, `${r.reference}, le ${date(r.cree_le)}`, r.paiement_mode ? `, payé par ${r.paiement_mode}${r.paiement_reference ? ` (${r.paiement_reference})` : ""}` : "", entres ? `, ${entres} entrée(s)` : ""),
         r.note && el("p", { class: "aide" }, `Note : ${r.note}`)),
-      el("div", { class: "actions" },
+      el("div", { class: "actions serre" },
         r.statut === "en_attente" && bouton("Valider le paiement", () => valider(r), "petit"),
         r.statut === "confirmee" && el("a", { class: "bouton petit", target: "_blank", rel: "noopener", href: whatsapp(r) }, "Envoyer le ticket"),
-        bouton("Détails", () => details(r), "petit second")));
+        bouton("Détails", () => details(r), "petit second"), bouton("Supprimer", () => supprimer(r), "petit danger")));
+    }
+    async function supprimer(r) {
+      const texte = `La réservation ${r.reference} de ${r.prenom} ${r.nom} sera effacée.${r.statut === "confirmee" ? " Elle est validée : ses tickets seront refusés à l'entrée." : ""} Cette action est irréversible.`;
+      if (!(await confirmer("Supprimer définitivement ?", texte, "Supprimer"))) return;
+      await ok(sb.rpc("supprimer_reservation", { p_id: r.id }));
+      await recharger();
+      avis("Réservation supprimée.");
     }
     const whatsapp = (r) => `https://wa.me/${r.telephone}?text=${encodeURIComponent(
       `Bonjour ${r.prenom}, votre paiement est bien reçu. Voici ${r.quantite * r.personnes > 1 ? `vos ${r.quantite * r.personnes} tickets` : "votre ticket"} pour le PicNic Tous en Blanc : ${lienTicket(r)}\nPrésentez le QR code à l'entrée. À bientôt !`)}`;
@@ -263,11 +270,6 @@
             await fini("Réservation annulée.");
           }, "danger"),
           r.statut === "annulee" && bouton("Valider à nouveau", () => { d.close(); valider(r); }, "second"),
-          r.statut === "annulee" && bouton("Supprimer", async () => {
-            if (!(await confirmer("Supprimer définitivement ?", "Cette réservation disparaîtra de la liste.", "Supprimer"))) return;
-            await ok(sb.rpc("supprimer_reservation", { p_id: r.id }));
-            await fini("Réservation supprimée.");
-          }, "danger"),
           bouton("Enregistrer la note", async () => {
             await ok(sb.from("reservations").update({ note: note.value.trim() }).eq("id", r.id));
             await fini("Note enregistrée.");
@@ -320,7 +322,7 @@
       zone.replaceChildren(...liste.map((x, i) => el("div", { class: `element ${L.image ? "" : "sans"}` },
         L.image && (x.image_url ? el("img", { class: "vignette", src: x.image_url, alt: "" }) : el("div", { class: "vignette" }, "Sans photo")),
         el("div", { class: x.visible ? "" : "masque" }, el("p", { class: "titre" }, L.nom(x)), el("p", { class: "aide" }, x.visible ? L.detail(x) : `Masqué. ${L.detail(x)}`)),
-        el("div", { class: "actions" }, fleches(table, liste, i, recharger), visibilite(table, x, recharger), bouton("Modifier", () => editer(x), "petit"), bouton("Supprimer", () => supprimer(x), "petit danger")))),
+        el("div", { class: "actions serre" }, fleches(table, liste, i, recharger), visibilite(table, x, recharger), bouton("Modifier", () => editer(x), "petit"), bouton("Supprimer", () => supprimer(x), "petit danger")))),
         liste.length ? "" : el("p", { class: "centre aide" }, "La liste est vide."));
     };
     page.append(el("div", { class: "tete" }, el("h1", {}, L.titre), bouton(L.un, () => editer(null))), zone);
@@ -547,6 +549,27 @@
   }
 
   // ── Navigation ──────────────────────────────────────────
+  // Nom court et dessin : la barre d'icônes en bas de l'écran, sur téléphone
+  const ICONES = {
+    reservations: ["Résa", "M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"],
+    entree: ["Entrée", "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8"],
+    galerie: ["Galerie", "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01"],
+    partenaires: ["Parten.", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20c0-4 2.5-6 6-6s6 2 6 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5c2 .8 3 2.7 3 5.5"],
+    programme: ["Progr.", "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],
+    tarifs: ["Billets", "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"],
+    faq: ["FAQ", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01"],
+    textes: ["Textes", "M4 20h4L19 9l-4-4L4 16zM13 7l4 4"],
+    infos: ["Infos", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8h.01"],
+  };
+  function icone(trace) {
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", trace);
+    s.append(p);
+    return s;
+  }
   const PAGES = {
     accueil: ["Tableau de bord", pageAccueil], reservations: ["Réservations", pageReservations], entree: ["Équipe à l'entrée", pageEntree],
     galerie: ["Galerie", pageGalerie], partenaires: ["Partenaires", pageListe("partenaires")], programme: ["Programme", pageListe("programme")],
@@ -572,7 +595,10 @@
     const sortir = async () => { await sb.auth.signOut({ scope: "local" }); pageConnexion(); };
     if (!moi) return app.replaceChildren(el("div", { class: "centre" }, el("p", {}, "Ce compte n'est pas administrateur."), bouton("Se déconnecter", sortir)));
     menu = el("nav", { class: "menu", "aria-label": "Administration" }, el("strong", {}, "Winner Event's"),
-      Object.entries(PAGES).map(([k, [nom]]) => el("button", { "data-page": k, onclick: () => aller(k) }, nom)), el("hr"),
+      el("button", { "data-page": "accueil", onclick: () => aller("accueil") }, PAGES.accueil[0]),
+      el("div", { class: "sections" }, Object.entries(ICONES).map(([k, [court, trace]]) =>
+        el("button", { "data-page": k, "aria-label": PAGES[k][0], onclick: () => aller(k) }, icone(trace),
+          el("span", { class: "long" }, PAGES[k][0]), el("span", { class: "court" }, court)))), el("hr"),
       el("a", { href: "/", target: "_blank" }, "Voir le site"), el("button", { onclick: sortir }, "Se déconnecter"));
     zonePage = el("main", { class: "page" });
     app.replaceChildren(el("div", { class: "cadre-admin" }, menu, zonePage));

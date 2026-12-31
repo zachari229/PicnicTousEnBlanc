@@ -1,4 +1,14 @@
 {
+  "crons": [
+    {
+      "path": "/api/reveil",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/reveil",
+      "schedule": "0 17 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

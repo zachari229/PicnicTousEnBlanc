@@ -97,7 +97,9 @@
    CARTE INTERVENANT
 ======================== */
 .iv-card {
-    background: var(--blanc);
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--vert-fonce);
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 4px 24px rgba(30, 125, 75, 0.07);
@@ -112,16 +114,13 @@
 }
 
 /* ========================
-   PHOTO — VRAIE IMAGE
-   aspect-ratio 3/4 garantit que
-   toutes les photos ont exactement
-   la même taille, quelle que soit
-   la résolution du fichier original.
+   PHOTO
+   Elle remplit la carte carrée ;
+   le nom est écrit par-dessus, en bas.
 ======================== */
 .iv-card-photo {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 3 / 4;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     background: var(--vert-pale);
 }
@@ -139,15 +138,15 @@
     transform: scale(1.04);
 }
 
-/* Dégradé subtil en bas pour adoucir la transition avec les infos */
+/* Dégradé sombre en bas pour que le nom reste lisible sur toutes les photos */
 .iv-card-photo::after {
     content: '';
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 50px;
-    background: linear-gradient(to bottom, transparent, rgba(20, 90, 52, 0.1));
+    height: 62%;
+    background: linear-gradient(to bottom, transparent, rgba(8, 30, 18, 0.72) 55%, rgba(8, 30, 18, 0.94));
     pointer-events: none;
 }
 
@@ -161,6 +160,7 @@
     background: linear-gradient(160deg, #f5c518 0%, #e8a800 40%, #c47d00 100%);
     font-family: 'Playfair Display', serif;
     font-size: 48px;
+    padding-bottom: 48%;
     font-weight: 900;
     color: rgba(255, 255, 255, 0.85);
     letter-spacing: -1px;
@@ -194,15 +194,21 @@
 
 /* INFO */
 .iv-card-info {
-    padding: 20px 22px 24px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 14px 16px 16px;
     text-align: center;
-    border-top: 3px solid var(--jaune);
+    border-bottom: 3px solid var(--jaune);
+    text-shadow: 0 1px 4px rgba(8, 30, 18, 0.8);
 }
 
 .iv-prenom {
     font-size: 15px;
     font-weight: 400;
-    color: var(--texte-muted);
+    color: rgba(255, 255, 255, 0.9);
     margin-bottom: 2px;
     font-style: italic;
 }
@@ -211,18 +217,24 @@
     font-family: 'Playfair Display', serif;
     font-size: 22px;
     font-weight: 900;
-    color: var(--texte-sombre);
+    color: var(--blanc);
     letter-spacing: 0.5px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     line-height: 1.1;
+    overflow-wrap: anywhere;
 }
 
 .iv-role {
     font-size: 12px;
     font-weight: 600;
-    color: var(--vert);
+    color: var(--jaune);
     text-transform: uppercase;
     letter-spacing: 1px;
+    /* 2 lignes au plus : la carte reste carrée */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 }
 
 .iv-card--coming {
@@ -362,13 +374,12 @@
         gap: 16px;
     }
 
-    /* aspect-ratio gère automatiquement la hauteur — pas besoin de height fixe */
     .iv-nom {
         font-size: 18px;
     }
 
     .iv-card-info {
-        padding: 16px 16px 20px;
+        padding: 12px 12px 14px;
     }
 
     /* CTA */
@@ -410,62 +421,41 @@
         height: 36px;
     }
 
-    /* Grille : 1 colonne */
+    /* Grille : 2 petites cartes carrées côte à côte */
     .iv-section {
-        padding: 40px 4% 60px;
+        padding: 36px 4% 50px;
     }
 
     .iv-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-        max-width: 360px;
-        margin: 0 auto;
+        gap: 12px;
     }
 
-    /* Carte en mode horizontal sur mobile */
     .iv-card {
-        display: flex;
-        flex-direction: row;
-        border-radius: 16px;
-        overflow: hidden;
-    }
-
-    /* En horizontal, on fixe la largeur et on désactive aspect-ratio */
-    .iv-card-photo {
-        width: 110px;
-        aspect-ratio: unset;
-        min-height: 130px;
-        flex-shrink: 0;
+        border-radius: 14px;
     }
 
     .iv-photo-fallback {
-        font-size: 32px;
+        font-size: 30px;
     }
 
     .iv-card-info {
-        flex: 1;
-        text-align: left;
-        padding: 14px 16px;
-        border-top: none;
-        border-left: 3px solid var(--jaune);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        padding: 8px 8px 10px;
+        border-bottom-width: 2px;
     }
 
     .iv-prenom {
-        font-size: 13px;
-        margin-bottom: 2px;
+        font-size: 12px;
+        margin-bottom: 0;
     }
 
     .iv-nom {
-        font-size: 16px;
-        margin-bottom: 6px;
+        font-size: 15px;
+        margin-bottom: 4px;
     }
 
     .iv-role {
-        font-size: 11px;
-        letter-spacing: 0.5px;
+        font-size: 10px;
+        letter-spacing: 0.3px;
     }
 
     /* CTA */
