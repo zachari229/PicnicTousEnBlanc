@@ -1,7 +1,7 @@
 /* Pages Conditions générales et Politique de confidentialité */
 .legal { max-width: 780px; margin: 0 auto; padding: 56px 6% 80px; line-height: 1.75; overflow-wrap: break-word; }
-.legal-date { font-size: 14px; color: var(--texte-mid); margin-bottom: 20px; }
-.legal h2 { font-family: 'Playfair Display', serif; font-size: 25px; line-height: 1.25; color: var(--vert-fonce); margin: 42px 0 12px; scroll-margin-top: 100px; }
+.legal-date { font-size: 15px; color: var(--texte-mid); margin-bottom: 20px; }
+.legal h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 25px; line-height: 1.25; color: var(--vert-fonce); margin: 42px 0 12px; scroll-margin-top: 100px; }
 .legal h3 { font-size: 17px; margin: 22px 0 8px; }
 .legal p { margin-bottom: 14px; }
 .legal ul, .legal ol { padding-left: 22px; margin-bottom: 14px; }

@@ -22,7 +22,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Outfit', sans-serif;
     background: var(--gris-clair);
     color: var(--vert-fonce);
 }
@@ -59,7 +59,7 @@ body {
 }
 
 .iv-hero-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: clamp(36px, 6vw, 72px);
     font-weight: 900;
     color: var(--blanc);
@@ -86,7 +86,7 @@ body {
 ======================== */
 .section-label {
     display: inline-block;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -95,7 +95,7 @@ body {
 }
 
 .section-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: clamp(28px, 4vw, 44px);
     font-weight: 700;
     line-height: 1.15;
@@ -120,7 +120,7 @@ body {
 }
 
 .section-header h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: clamp(28px, 4vw, 48px);
     font-weight: 800;
     color: var(--vert-fonce);
@@ -191,7 +191,7 @@ body {
 }
 
 .info-card p {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--gris-texte);
     line-height: 1.65;
 }
@@ -244,7 +244,7 @@ body {
 }
 
 .obj-num {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: 44px;
     font-weight: 900;
     color: #b8dfc8;
@@ -260,7 +260,7 @@ body {
 }
 
 .obj-desc {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--gris-texte);
     line-height: 1.7;
 }
@@ -298,7 +298,7 @@ body {
 }
 
 .cta-inner h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: clamp(28px, 4vw, 48px);
     font-weight: 900;
     color: var(--blanc);
@@ -322,7 +322,7 @@ body {
     padding: 16px 40px;
     background: var(--jaune);
     color: var(--vert-fonce);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
     border-radius: 50px;
     text-decoration: none;
@@ -336,7 +336,7 @@ body {
 
 .cta-sub {
     margin-top: 18px;
-    font-size: 13px;
+    font-size: 14px;
     color: rgba(255, 255, 255, 0.35);
 }
 
@@ -378,7 +378,7 @@ body {
     }
 
     .iv-hero-sub {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     /* Section header */
@@ -421,7 +421,7 @@ body {
     }
 
     .section-desc {
-        font-size: 15px;
+        font-size: 16px;
         margin-bottom: 28px;
     }
 
@@ -448,7 +448,7 @@ body {
     }
 
     .iv-hero-sub {
-        font-size: 14px;
+        font-size: 15px;
         line-height: 1.7;
     }
 
@@ -483,7 +483,7 @@ body {
     }
 
     .info-card h4 {
-        font-size: 15px;
+        font-size: 16px;
         margin-bottom: 5px;
     }
 
@@ -511,7 +511,7 @@ body {
     }
 
     .obj-desc {
-        font-size: 13px;
+        font-size: 14px;
     }
 
     .section-title {
@@ -519,7 +519,7 @@ body {
     }
 
     .section-desc {
-        font-size: 14px;
+        font-size: 15px;
         margin-bottom: 20px;
     }
 
@@ -533,7 +533,7 @@ body {
     }
 
     .cta-inner p {
-        font-size: 14px;
+        font-size: 15px;
         margin-bottom: 24px;
     }
 
@@ -543,6 +543,6 @@ body {
         display: block;
         margin: 0 auto;
         padding: 14px 24px;
-        font-size: 14px;
+        font-size: 15px;
     }
 }

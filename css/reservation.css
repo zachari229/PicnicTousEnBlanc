@@ -3,13 +3,13 @@
 #ticket-zone { max-width: 760px; margin: 0 auto; position: relative; }
 .ticket-card.plusieurs::after { display: none; }
 .r-form { background: #fff; color: #0c2318; border-radius: 16px; padding: 32px 28px; outline: none; }
-.r-form h2 { font-family: 'Playfair Display', serif; font-size: 28px; color: #145a34; margin-bottom: 8px; }
+.r-form h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; color: #145a34; margin-bottom: 8px; }
 .r-form p { line-height: 1.6; margin-bottom: 14px; }
-.r-aide { font-size: 14px; color: #4b6b59; }
+.r-aide { font-size: 15px; color: #4b6b59; }
 .r-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
 .r-champ { min-width: 0; }
 .r-champ.large { grid-column: 1 / -1; }
-.r-champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.r-champ label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
 .r-champ input, .r-champ select { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid #8fb8a0; border-radius: 10px; background: #fff; color: #0c2318; }
 .r-champ input:focus, .r-champ select:focus { outline: 3px solid #f5c518; outline-offset: 1px; }
 .r-total { font-size: 18px; }

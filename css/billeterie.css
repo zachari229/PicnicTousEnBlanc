@@ -22,7 +22,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Outfit', sans-serif;
     background: var(--gris-clair);
     color: var(--vert-fonce);
 }
@@ -59,7 +59,7 @@ body {
 }
 
 .iv-hero-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: clamp(36px, 6vw, 72px);
     font-weight: 900;
     color: var(--blanc);
@@ -86,7 +86,7 @@ body {
 ======================== */
 .section-label {
     display: inline-block;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 2.5px;
     text-transform: uppercase;
@@ -99,7 +99,7 @@ body {
 }
 
 .section-header h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: clamp(28px, 4vw, 48px);
     font-weight: 800;
     color: var(--vert-fonce);
@@ -188,20 +188,22 @@ body {
 .ticket-card.featured::after {
     content: 'Pass Unique';
     position: absolute;
-    top: 18px;
-    right: -28px;
+    top: 43px;
+    right: -44px;
+    width: 200px;
+    text-align: center;
     background: var(--vert-fonce);
     color: var(--jaune);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    padding: 5px 38px;
+    padding: 5px 0;
     transform: rotate(45deg);
 }
 
 .ticket-name {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -214,7 +216,7 @@ body {
 }
 
 .ticket-price {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Bricolage Grotesque', sans-serif;
     font-size: 52px;
     font-weight: 900;
     color: var(--blanc);
@@ -253,7 +255,7 @@ body {
 }
 
 .ticket-features li {
-    font-size: 14px;
+    font-size: 15px;
     color: rgba(255, 255, 255, 0.75);
     padding: 6px 0 6px 22px;
     position: relative;
@@ -279,12 +281,13 @@ body {
 }
 
 .btn-ticket {
+    font-family: inherit;
     display: block;
     width: 100%;
     padding: 14px;
     text-align: center;
     border-radius: var(--radius-sm);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     border: none;
@@ -352,7 +355,7 @@ body {
     }
 
     .iv-hero-sub {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     /* Tarifs */
@@ -401,7 +404,7 @@ body {
     }
 
     .iv-hero-sub {
-        font-size: 14px;
+        font-size: 15px;
         line-height: 1.7;
     }
 
@@ -427,24 +430,21 @@ body {
     }
 
     .ticket-price span {
-        font-size: 14px;
+        font-size: 15px;
     }
 
     .ticket-features li {
-        font-size: 13px;
+        font-size: 14px;
         padding: 5px 0 5px 20px;
     }
 
     .btn-ticket {
         padding: 13px;
-        font-size: 13px;
+        font-size: 14px;
     }
 
     /* Badge "Pass Unique" : ajuster position */
     .ticket-card.featured::after {
-        font-size: 10px;
-        top: 14px;
-        right: -32px;
-        padding: 4px 36px;
+        padding: 4px 0;
     }
 }

@@ -50,7 +50,7 @@
     x.fillStyle = "#ffffff"; x.fillRect(0, 0, L, H);
     x.fillStyle = "#145a34"; x.fillRect(0, 0, L, 290);
     x.fillStyle = "#f5c518"; x.fillRect(0, 290, L, 8);
-    texte("PICNIC TOUS EN BLANC", 100, 48, "#ffffff", "Playfair Display", 900);
+    texte("PICNIC TOUS EN BLANC", 100, 48, "#ffffff", "Bricolage Grotesque", 800);
     texte([jour, e.debut && `à partir de ${e.debut.replace(":", "h")}`].filter(Boolean).join(", "), 172, 28, "#f5c518");
     texte(e.lieu || "", 220, 25, "#ffffff", "Outfit", 400);
     // QR code : modules entiers et marge blanche, pour une lecture facile
@@ -61,7 +61,7 @@
     x.fillStyle = "#000000";
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (qr.isDark(i, j)) x.fillRect(x0 + j * m, y0 + i * m, m, m);
     texte(WE.codeLisible(t.code_court), y0 + cote + 62, 46, "#0c2318");
-    texte(`${r.prenom} ${r.nom}`, 965, 44, "#145a34", "Playfair Display", 900);
+    texte(`${r.prenom} ${r.nom}`, 965, 44, "#145a34", "Bricolage Grotesque", 800);
     texte(`${r.tarif}, ticket ${t.numero} sur ${r.entrees}`, 1015, 27, "#0c2318");
     texte(`Réservation ${r.reference}`, 1058, 24, "#4b6b59", "Outfit", 400);
     texte("Valable pour une seule entrée. Ne partagez pas ce code.", 1108, 23, "#4b6b59", "Outfit", 400);
