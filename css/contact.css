@@ -596,3 +596,9 @@
         font-size: 14px;
     }
 }
+
+.form-erreur:not(:empty) {
+    color: var(--jaune);
+    font-size: 14px;
+    margin-bottom: 14px;
+}

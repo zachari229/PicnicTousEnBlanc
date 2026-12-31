@@ -1,0 +1,30 @@
+/* Formulaire de réservation et page ticket */
+#reservation-form { max-width: 640px; margin: 40px auto 0; scroll-margin-top: 110px; position: relative; }
+#ticket-zone { max-width: 760px; margin: 0 auto; position: relative; }
+.ticket-card.plusieurs::after { display: none; }
+.r-form { background: #fff; color: #0c2318; border-radius: 16px; padding: 32px 28px; outline: none; }
+.r-form h2 { font-family: 'Playfair Display', serif; font-size: 28px; color: #145a34; margin-bottom: 8px; }
+.r-form p { line-height: 1.6; margin-bottom: 14px; }
+.r-aide { font-size: 14px; color: #4b6b59; }
+.r-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+.r-champ { min-width: 0; }
+.r-champ.large { grid-column: 1 / -1; }
+.r-champ label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.r-champ input, .r-champ select { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid #8fb8a0; border-radius: 10px; background: #fff; color: #0c2318; }
+.r-champ input:focus, .r-champ select:focus { outline: 3px solid #f5c518; outline-offset: 1px; }
+.r-total { font-size: 18px; }
+.r-form .r-erreur { color: #b42318; font-weight: 600; }
+.r-erreur:empty { display: none; }
+.r-form .btn-ticket { font-family: inherit; font-size: 16px; }
+.btn-ticket:disabled { opacity: .6; cursor: wait; }
+.r-form .r-second { margin: 12px 0 16px; background: transparent; border: 1.5px solid #145a34; color: #145a34; }
+.r-deja { text-align: center; margin-top: 18px; color: #fff; }
+.r-deja a { color: #f5c518; font-weight: 600; }
+.t-intro { color: #fff; text-align: center; line-height: 1.6; max-width: 560px; margin: 0 auto 28px; }
+.t-liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+.t-ticket { flex: 0 1 340px; background: #fff; border-radius: 16px; padding: 12px; }
+.t-ticket img { width: 100%; display: block; border-radius: 8px; margin-bottom: 12px; }
+.t-ticket .t-utilise { background: #fdecea; color: #b42318; font-weight: 600; text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+.we-vide--clair { color: #fff; text-align: center; grid-column: 1 / -1; }
+@media (max-width: 480px) { .r-grille { grid-template-columns: 1fr; } .r-form { padding: 26px 20px; } }
+.t-ticket .t-photos { margin-top: 10px; border: 1.5px solid #145a34; color: #145a34; }

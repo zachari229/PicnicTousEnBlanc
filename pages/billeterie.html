@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Winner Event's 2027 — Billeterie</title>
+    <title>Winner Event's 2027 — Billetterie</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap"
@@ -15,6 +15,7 @@
     />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../css/billeterie.css" />
+    <link rel="stylesheet" href="../css/reservation.css" />
   </head>
   <body>
     <!-- Header chargé dynamiquement -->
@@ -26,11 +27,11 @@
     <section class="iv-hero">
       <div class="iv-hero-inner">
         <span class="section-label" style="color: var(--jaune)"
-          >Notre billeterie</span
+          >Notre billetterie</span
         >
         <h1 class="iv-hero-title">Réservez votre <em>place ici</em></h1>
         <p class="iv-hero-sub">
-          La journée du PICNIC va se dérouler suivant le programme ci-dessous.
+          Choisissez votre pass et réservez directement sur WhatsApp.
         </p>
       </div>
     </section>
@@ -56,17 +57,25 @@
             <li>Accès backstage</li>
             <li>Meet & Greet artistes</li>
           </ul>
-          <a href="#reservation" class="btn-ticket btn-ticket-solid"
+          <a href="#reservation" data-whatsapp="Bonjour, je souhaite réserver ma place pour le PicNic Tous en Blanc du 4 avril 2027.&#10;Nom et prénom :&#10;Nombre de places :" class="btn-ticket btn-ticket-solid"
             >Réserver maintenant</a
           >
         </div>
       </div>
+
+      <!-- Formulaire créé par js/reservation.js -->
+      <div id="reservation-form"></div>
     </section>
 
     <!-- Footer chargé dynamiquement -->
     <div id="footer-placeholder"></div>
 
     <script src="../js/main.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/zones.js"></script>
+    <script src="../js/contenu.js"></script>
+    <script src="../js/reservation.js"></script>
     <script src="../js/billeterie.js"></script>
   </body>
 </html>

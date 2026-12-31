@@ -24,25 +24,25 @@
             élégants
           </h1>
           <p class="hero-sub">
-            PicNic-Tous en blanc.Un moment de partage, de culture, dans une
+            PicNic Tous en Blanc. Un moment de partage, de culture, dans une
             ambiance chic et conviviale.
           </p>
           <div class="hero-meta">
             <div class="meta-item">
               <span class="meta-label">Lieu</span>
-              <span class="meta-value"
-                >Accienne Mairie de Ouèssè-Wogouudo, Collines</span
+              <span class="meta-value" data-we="lieu"
+                >Ancienne mairie de Ouèssè-Wogoudo, Collines</span
               >
             </div>
             <div class="meta-sep"></div>
             <div class="meta-item">
               <span class="meta-label">Date</span>
-              <span class="meta-value">04 Avril 2027</span>
+              <span class="meta-value" data-we="date">04 Avril 2027</span>
             </div>
             <div class="meta-sep"></div>
             <div class="meta-item">
               <span class="meta-label">Horaires</span>
-              <span class="meta-value">13h00 – 23h00</span>
+              <span class="meta-value" data-we="horaires">13h00 – 23h00</span>
             </div>
           </div>
           <div class="hero-btns">
@@ -75,7 +75,7 @@
      ======================== -->
     <section class="countdown">
       <div class="countdown-inner">
-        <h2 class="section-title">L'événement reste…</h2>
+        <h2 class="section-title">L'événement commence dans…</h2>
         <p class="countdown-subtitle">
           Réservez votre place avant qu'il ne soit trop tard.
         </p>
@@ -98,8 +98,8 @@
           </div>
         </div>
         <p class="countdown-date">
-          Rendez-vous le <strong>04 Avril 2027</strong> à
-          <strong>13h00</strong> — Accienne Mairie de Ouèssè-Wogouudo, Collines
+          Rendez-vous le <strong data-we="date">04 Avril 2027</strong> à
+          <strong data-we="debut">13h00</strong> — <span data-we="lieu">Ancienne mairie de Ouèssè-Wogoudo, Collines</span>
         </p>
       </div>
     </section>
@@ -115,7 +115,7 @@
           à vivre pleinement
         </h2>
         <p class="section-desc">
-          Winner Event’s te propose un programme unique, élégante et conviviale
+          Winner Event’s te propose un programme unique, élégant et convivial
           où le blanc devient symbole d’unité, de joie et de partage. Viens
           vivre un moment magique, authentique et rempli d’émotions.
         </p>
@@ -153,7 +153,7 @@
           </div>
           <div class="obj-card">
             <div class="obj-num">04</div>
-            <div class="obj-title">Jeu &amp; Shooting-etc...</div>
+            <div class="obj-title">Jeux &amp; Shooting, etc.</div>
             <div class="obj-desc">
               Repars avec des souvenirs mémorables, de belles rencontres et une
               énergie nouvelle après une journée remplie de partage, de rires et
@@ -186,10 +186,10 @@
             moments inoubliables, où chaque détail crée une expérience unique."
           </blockquote>
           <p class="fondateur-text">
-            Infirmier de formation,entrepreneur et passionné par l’humain.<span
+            Infirmier de formation, entrepreneur et passionné par l’humain. <span
               class="fondateur-name"
               >Abrahame BLOH</span
-            >,le fondateur de Winner Event’s porte une vision simple : créer des
+            >, le fondateur de Winner Event’s porte une vision simple : créer des
             moments de partage, d’élégance et de connexion authentique. À
             travers cet événement, il réunit des personnes autour d’une
             expérience unique, conviviale et mémorable, où chaque détail a du
@@ -197,7 +197,7 @@
           </p>
           <div class="fondateur-name">Le Promoteur</div>
           <div class="fondateur-role">Infirmier &amp; Entrepreneur</div>
-          <a href="#" class="btn-primary">Réserver ma place</a>
+          <a href="pages/billeterie.html" class="btn-primary">Réserver ma place</a>
         </div>
       </div>
     </section>
@@ -215,7 +215,7 @@
           <div class="sponsor-box">Partenaire 3</div>
           <div class="sponsor-box">Partenaire 4</div>
           <div class="sponsor-box">Partenaire 5</div>
-          <div class="sponsor-box sponsor-join">+ Devenir sponsor</div>
+          <a href="pages/contact.html" class="sponsor-box sponsor-join">+ Devenir sponsor</a>
         </div>
       </div>
     </section>
@@ -248,7 +248,7 @@
                     Les enfants peuvent-ils assister à l'événement ?
                     <span class="faq-chevron"><i class="fa-solid fa-chevron-down"></i></span>
                 </div>
-                <div class="faq-answer">Oui ! L'événement est familial. Les enfants de moins de 5 ans entrent gratuitement. Pour les familles, notre billet "Famille" (2 adultes + 2 enfants) est l'offre la plus avantageuse.</div>
+                <div class="faq-answer">Oui ! L'événement est familial. Les enfants de moins de 5 ans entrent gratuitement.</div>
             </div>
             <div class="faq-item">
                 <div class="faq-question" onclick="toggleFaq(this)">
@@ -274,7 +274,7 @@
         <div class="cta-inner">
             <h2>Ne manquez pas <em>l'événement</em> de l'année !</h2>
             <p>Rejoignez des centaines de participants pour une journée mémorable. Les billets partent vite — réservez maintenant.</p>
-            <a href="/pages/billeterie.html" class="btn-cta">
+            <a href="pages/billeterie.html" class="btn-cta">
                 <i class="fa-solid fa-bolt" style="margin-right:8px;"></i>Réserver mon billet
             </a>
             <p class="cta-sub">✓ Confirmation immédiate &nbsp;&nbsp; ✓ Paiement sécurisé &nbsp;&nbsp; ✓ Remboursement garanti</p>
@@ -285,5 +285,9 @@
 
     
     <script src="js/main.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/zones.js"></script>
+    <script src="js/contenu.js"></script>
   </body>
 </html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Scan à l'entrée — Winner Event's</title>
+    <link rel="stylesheet" href="/we-admin/admin.css" />
+  </head>
+  <body class="scan">
+    <header class="scan-tete"><strong>Entrée</strong><span id="compte"></span></header>
+    <main>
+      <div class="viseur" id="viseur" hidden><video id="camera" playsinline muted></video><div class="cadre"></div></div>
+      <button class="bouton grand" id="demarrer">Ouvrir la caméra</button>
+      <p id="info" class="aide" role="status"></p>
+      <form id="manuel">
+        <label for="code">Ou saisir le code écrit sous le QR (8 caractères)</label>
+        <div class="ligne"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" /><button class="bouton second">Vérifier</button></div>
+      </form>
+    </main>
+    <div id="resultat" role="alertdialog" aria-live="assertive" aria-labelledby="res-titre" hidden></div>
+    <script src="/js/config.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/we-admin/vendor/supabase.js"></script>
+    <script src="/we-admin/vendor/jsQR.js"></script>
+    <script src="/we-admin/scan.js"></script>
+  </body>
+</html>

@@ -3,7 +3,11 @@
    Carrousel + Filtres + Grille
 =========================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Attend les photos et vidéos ajoutées dans /we-admin
+  await window.contenuCharge;
+  if (!document.querySelector(".carrousel-slide")) return;
+
   // ── Données slides ─────────────────────────────
   const allSlides = Array.from(document.querySelectorAll(".carrousel-slide"));
   const track = document.getElementById("carrouselTrack");
@@ -20,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ── Génération des dots ─────────────────────────
   function buildDots() {
     dotsWrap.innerHTML = "";
+    if (visibleSlides.length > 20) return; // trop de points : les flèches et le compteur suffisent
     visibleSlides.forEach((_, i) => {
       const d = document.createElement("button");
       d.className = "dot" + (i === 0 ? " active" : "");

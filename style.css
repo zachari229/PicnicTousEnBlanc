@@ -1698,3 +1698,58 @@ footer {
         display: none;
     }
 }
+
+/* ========================
+   CORRECTIONS
+======================== */
+a.sponsor-box {
+    text-decoration: none;
+}
+
+.footer-bottom-logo {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-bottom-logo a {
+    color: var(--jaune);
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .nav-links .btn-nav {
+        padding: 12px 24px;
+        text-align: center;
+        border-bottom: none;
+    }
+}
+
+/* ---- CONTENU GÉRÉ DANS /we-admin ---- */
+.we-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }
+.galerie-thumb .we-media { object-fit: cover; }
+.galerie-thumb .we-play { position: relative; z-index: 1; }
+.we-vide { text-align: center; padding: 40px 0; font-size: 18px; }
+.sponsor-logo { max-width: 100%; max-height: 72px; object-fit: contain; }
+a.sponsor-box { text-decoration: none; }
+.social-btn[hidden] { display: none; }
+.dl-bandeau { max-width: 720px; margin: 22px auto 0; text-align: center; }
+.dl-etat { margin-bottom: 12px; line-height: 1.5; }
+.dl-bouton { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 22px; border-radius: 10px; border: 1.5px solid var(--vert-fonce); background: var(--vert-fonce); color: #fff; cursor: pointer; }
+.dl-bouton:hover { background: var(--vert); }
+.dl-bouton:disabled { opacity: .6; cursor: wait; }
+.dl-bouton:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.dl-second { background: transparent; color: var(--vert-fonce); }
+.dl-second:hover { background: var(--vert-pale); }
+.dl-petit { font-size: 14px; }
+.slide-caption .dl-petit { margin-left: auto; background: var(--jaune); color: var(--noir); border-color: var(--jaune); }
+.galerie-item .dl-petit { display: block; width: calc(100% - 20px); margin: 10px; padding: 8px; }
+.dl-lire { position: relative; z-index: 1; }
+.dl-erreur { color: #b42318; font-weight: 600; margin: 12px 0; }
+.dl-erreur:empty { display: none; }
+.dl-fenetre { border: 0; border-radius: 16px; padding: 28px; width: min(440px, calc(100vw - 32px)); margin: auto; }
+.dl-fenetre::backdrop { background: rgba(8, 25, 16, .65); }
+.dl-fenetre h2 { font-family: 'Playfair Display', serif; margin-bottom: 10px; }
+.dl-fenetre p { line-height: 1.5; }
+.dl-fenetre label { display: block; font-weight: 600; margin: 18px 0 6px; }
+.dl-fenetre input { width: 100%; font: inherit; font-size: 22px; letter-spacing: 2px; text-align: center; text-transform: uppercase; padding: 12px; border: 1.5px solid #8fb8a0; border-radius: 10px; margin-bottom: 14px; }
+.dl-fenetre .dl-bouton { width: 100%; margin-bottom: 10px; }

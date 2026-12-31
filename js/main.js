@@ -1,3 +1,28 @@
+// ─── Réservation par WhatsApp ─────────────────────────────
+// Numéro au format international, chiffres uniquement (ex. : 229 suivi du numéro).
+// S'il est vide, les messages s'ouvrent dans l'application e-mail.
+let WHATSAPP_NUMERO = "2290159535545";
+const EMAIL_CONTACT = "contact@winnerevent.com";
+
+function lienMessage(texte) {
+  const t = encodeURIComponent(texte);
+  return WHATSAPP_NUMERO
+    ? `https://wa.me/${WHATSAPP_NUMERO}?text=${t}`
+    : `mailto:${EMAIL_CONTACT}?subject=${encodeURIComponent("Winner Event's 2027")}&body=${t}`;
+}
+
+function initWhatsApp(racine) {
+  racine.querySelectorAll("[data-whatsapp]").forEach((a) => {
+    a.href = lienMessage(a.dataset.whatsapp);
+    if (WHATSAPP_NUMERO) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+  });
+}
+
+initWhatsApp(document);
+
 // ─── Détection du chemin de base selon la page courante ───
 // Méthode fiable : si l'URL contient "/pages/", on est dans un sous-dossier
 const base = window.location.pathname.includes("/pages/") ? "../" : "";
@@ -20,6 +45,8 @@ async function loadComponent(id, path) {
     // Après injection du footer, on corrige aussi ses liens
     if (id === "footer-placeholder") {
       fixFooterLinks();
+      initWhatsApp(document.getElementById(id));
+      window.appliquerReglages?.(document.getElementById(id));
     }
   } catch (err) {
     console.error(err);
@@ -35,7 +62,7 @@ function fixNavLinks() {
     const href = link.getAttribute("href");
     if (
       href &&
-      !href.startsWith("http") &&
+      !/^[a-z]+:/i.test(href) &&
       !href.startsWith("#") &&
       !href.startsWith("../") &&
       !href.startsWith("/")
@@ -53,7 +80,7 @@ function fixFooterLinks() {
     const href = link.getAttribute("href");
     if (
       href &&
-      !href.startsWith("http") &&
+      !/^[a-z]+:/i.test(href) &&
       !href.startsWith("#") &&
       !href.startsWith("../") &&
       !href.startsWith("/")
@@ -81,7 +108,8 @@ function initHamburger() {
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.classList.add("nav-overlay");
-    document.body.appendChild(overlay);
+    // Dans <nav> : sinon le voile passe au-dessus des liens du menu
+    hamburger.closest("nav").appendChild(overlay);
   }
 
   function openMenu() {
@@ -105,20 +133,7 @@ function initHamburger() {
   overlay.addEventListener("click", closeMenu);
 
   navLinks.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const href = link.getAttribute("href");
-      closeMenu();
-      if (href && href !== "#") {
-        setTimeout(() => {
-          if (href.startsWith("../") || href.startsWith("http")) {
-            window.location.href = href;
-          } else {
-            window.location.href = "/" + href;
-          }
-        }, 150);
-      }
-    });
+    link.addEventListener("click", closeMenu);
   });
 
   window.addEventListener("resize", () => {
@@ -141,7 +156,7 @@ function setActiveLink() {
 }
 
 // ─── Compte à rebours ─────────────────────────────────────
-const cible = new Date("2027-04-04T13:00:00").getTime();
+let cible = new Date("2027-04-04T13:00:00+01:00").getTime();
 
 function pad(n) {
   return String(n).padStart(2, "0");
