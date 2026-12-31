@@ -1,7 +1,7 @@
 // ─── Réservation par WhatsApp ─────────────────────────────
 // Numéro au format international, chiffres uniquement (ex. : 229 suivi du numéro).
 // S'il est vide, les messages s'ouvrent dans l'application e-mail.
-let WHATSAPP_NUMERO = "2290159535545";
+let WHATSAPP_NUMERO = "2290196154598";
 const EMAIL_CONTACT = "events.wenner@gmail.com";
 
 function lienMessage(texte) {
