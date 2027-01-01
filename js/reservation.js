@@ -175,7 +175,7 @@
           p_operateur: { mtn: "MTN Mobile Money", moov: "Moov Money", celtiis: "Celtiis Cash" }[d.operateur],
         });
         garder(null);
-        confirmer(r, `${d.prenom} ${d.nom}`, OPERATEURS.find(([cle]) => cle === d.operateur)[1]);
+        await confirmer(r, `${d.prenom} ${d.nom}`, OPERATEURS.find(([cle]) => cle === d.operateur)[1]);
       } catch (err) {
         alerte.textContent = err.message;
         envoi.disabled = false;
@@ -195,7 +195,7 @@
       e.paiement && el("p", {}, e.paiement),
       el("div", { class: "r-champ" }, el("p", {}, el("strong", {}, "3. Ajoutez la capture d'écran du paiement")),
         apercu, el("label", { class: "btn-ticket r-second r-fichier" }, fichier, nomBouton),
-        el("p", { class: "r-aide" }, "Faites une capture du message ou du SMS qui confirme le paiement. Le montant et la date doivent se lire. Seul l'organisateur la voit. Ne montrez jamais votre code secret.")),
+        el("p", { class: "r-aide" }, "Faites une capture du message ou du SMS qui confirme le paiement. Le montant et la date doivent se lire. Elle accompagnera votre message WhatsApp à l'organisateur. Ne montrez jamais votre code secret.")),
       alerte, envoi,
       el("button", { type: "button", class: "btn-ticket r-second", onclick: () => { garder(null); montrer(form); } }, "Modifier mes informations"),
       el("p", { class: "r-aide" }, "Autre moyen de paiement ou capture impossible ? ",
@@ -222,18 +222,19 @@
     } finally { URL.revokeObjectURL(img.src); }
   }
 
-  function confirmer(r, nom, operateur) {
+  async function confirmer(r, nom, operateur) {
     const lien = new URL(`ticket.html#${r.jeton}`, location.href).href;
     try { localStorage.setItem("we-reservation", r.jeton); } catch { /* navigation privée */ }
+    const capture = await WE.lienCapture(r.jeton);
     const texte = [
       "Bonjour, je viens de payer ma réservation sur le site Winner Event's. Merci de confirmer mon paiement pour que je puisse télécharger mon ticket.",
       `Réservation : ${r.reference}`, `Nom : ${nom}`, `Billet : ${r.tarif} × ${r.quantite}`,
-      `Montant payé : ${WE.montant(r.montant)}`, `Payé avec : ${operateur}`, "La capture d'écran du paiement est jointe à ma réservation.",
+      `Montant payé : ${WE.montant(r.montant)}`, `Payé avec : ${operateur}`, capture ? `Capture du paiement : ${capture}` : "La capture d'écran du paiement est jointe à ma réservation.",
     ].join("\n");
     montrer(el("div", { class: "r-form r-fini", tabindex: "-1" },
       el("h2", {}, "Réservation enregistrée"),
       el("p", {}, "Référence ", el("strong", {}, r.reference), `, ${WE.montant(r.montant)}. Nous devons encore vérifier votre paiement.`),
-      el("p", {}, "Prévenez-nous sur WhatsApp : le message est déjà écrit. Votre ticket apparaîtra sur votre page ticket dès que le paiement est confirmé."),
+      el("p", {}, "Prévenez-nous sur WhatsApp : le message est déjà écrit et votre capture d'écran l'accompagne. Votre ticket apparaîtra sur votre page ticket dès que le paiement est confirmé."),
       el("a", { class: "btn-ticket btn-ticket-solid", href: lienMessage(texte), target: "_blank", rel: "noopener" }, "Demander la confirmation sur WhatsApp"),
       el("a", { class: "btn-ticket r-second", href: lien }, "Ouvrir ma page ticket")));
   }
