@@ -1610,6 +1610,10 @@ footer {
         grid-column: 1 / -1;
     }
 
+    .footer-logo {
+        max-width: 141px;
+    }
+
     .footer-bottom {
         flex-direction: column;
         text-align: center;
