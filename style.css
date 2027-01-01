@@ -61,17 +61,16 @@ nav {
 }
 
 .logo {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 22px;
-    font-weight: 900;
-    color: var(--blanc);
-    letter-spacing: -0.5px;
-    line-height: 1.1;
+    flex-shrink: 0;
     text-decoration: none;
 }
 
-.logo span {
-    color: var(--jaune);
+/* Marge négative : le logo est plus grand sans épaissir la barre */
+.logo img {
+    display: block;
+    width: auto;
+    height: 60px;
+    margin: -6px 0;
 }
 
 .nav-links {
@@ -108,6 +107,15 @@ nav {
     background: var(--jaune-hover) !important;
     transform: translateY(-1px);
     color: var(--vert-fonce) !important;
+}
+
+/* Petits écrans larges : le logo et le menu tiennent sur une ligne */
+@media (min-width: 769px) and (max-width: 980px) {
+    nav { padding: 16px 3%; }
+    .logo img { height: 50px; margin: -1px 0; }
+    .nav-links { gap: 14px; }
+    .nav-links a { font-size: 14px; }
+    .btn-nav { padding: 10px 16px; }
 }
 
 /* Hamburger menu */
@@ -1608,8 +1616,8 @@ footer {
         padding: 14px 5%;
     }
 
-    .logo {
-        font-size: 18px;
+    .logo img {
+        height: 52px;
     }
 
     /* ── Hero ── */
