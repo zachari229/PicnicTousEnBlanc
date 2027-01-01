@@ -1170,16 +1170,15 @@ footer {
 }
 
 .footer-logo {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 22px;
-    font-weight: 900;
-    color: var(--blanc);
-    margin-bottom: 14px;
-    line-height: 1.2;
+    display: block;
+    max-width: 190px;
+    margin-bottom: 16px;
 }
 
-.footer-logo span {
-    color: var(--jaune);
+.footer-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .footer-tagline {
@@ -1594,8 +1593,21 @@ footer {
     }
 
     /* ── Footer ── */
+    /* Logo et réseaux à gauche, navigation à droite, infos en dessous */
     .footer-inner {
-        gap: 36px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 36px 28px;
+    }
+
+    .footer-brand,
+    .footer-links,
+    .footer-info {
+        min-width: 0;
+    }
+
+    .footer-info {
+        grid-column: 1 / -1;
     }
 
     .footer-bottom {
@@ -1783,13 +1795,7 @@ footer {
     }
 
     .footer-inner {
-        gap: 28px;
-    }
-
-    .footer-brand,
-    .footer-links,
-    .footer-info {
-        min-width: 100%;
+        gap: 32px 24px;
     }
 
     .footer-bottom-links {
