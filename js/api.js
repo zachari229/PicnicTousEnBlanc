@@ -52,6 +52,14 @@ const WE = (() => {
     rpc: (nom, args) => appel(`rpc/${nom}`, { method: "POST", body: JSON.stringify(args) }),
     montant: (n) => `${Number(n).toLocaleString("fr-FR")} XOF`,
     codeLisible: (c) => c.replace(/(.{4})(?=.)/g, "$1-"),
+    // Lien privé vers la capture du paiement : l'empreinte du jeton n'ouvre pas le ticket
+    async lienCapture(jeton, verifier) {
+      try {
+        const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(jeton.toLowerCase()));
+        const lien = `${location.origin}/api/capture?c=${[...new Uint8Array(h)].map((o) => o.toString(16).padStart(2, "0")).join("")}`;
+        return !verifier || (await fetch(lien, { method: "HEAD" })).ok ? lien : "";
+      } catch { return ""; }
+    },
     // Lien intégrable d'une vidéo YouTube, sinon null
     youtube(lien) {
       const m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(lien);

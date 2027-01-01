@@ -218,7 +218,7 @@
         r.note && el("p", { class: "aide" }, `Note : ${r.note}`)),
       el("div", { class: "actions serre" },
         r.statut === "en_attente" && bouton("Valider le paiement", () => valider(r), "petit"),
-        r.statut === "confirmee" && el("a", { class: "bouton petit", target: "_blank", rel: "noopener", href: r.telephone ? whatsapp(r) : lienTicket(r) }, r.telephone ? "Envoyer le ticket" : "Voir le ticket"),
+        r.statut === "confirmee" && bouton("Envoyer le ticket", () => envoyerTicket(r, "Envoyer le ticket"), "petit"),
         bouton("Détails", () => details(r), "petit second"), bouton("Supprimer", () => supprimer(r), "petit danger")));
     }
     // Vente en espèces ou par carte : l'administrateur saisit la réservation lui-même
@@ -253,8 +253,15 @@
       await recharger();
       avis("Réservation supprimée.");
     }
-    const whatsapp = (r) => `https://wa.me/${r.telephone}?text=${encodeURIComponent(
-      `Bonjour ${r.prenom}, votre paiement est bien reçu. Voici ${r.quantite * r.personnes > 1 ? `vos ${r.quantite * r.personnes} tickets` : "votre ticket"} pour le PicNic Tous en Blanc : ${lienTicket(r)}\nPrésentez le QR code à l'entrée. À bientôt !`)}`;
+    function envoyerTicket(r, titre) {
+      const n = r.quantite * r.personnes, lien = lienTicket(r);
+      const debut = `Bonjour ${r.prenom}, votre paiement est bien reçu. Voici ${n > 1 ? `vos ${n} tickets` : "votre ticket"} pour le PicNic Tous en Blanc`;
+      const f = fenetre(titre, el("p", {}, `${r.prenom} ${r.nom}, ${r.tarif_nom} × ${r.quantite}`),
+        WE_TICKET.envoi({ jeton: r.jeton, prenom: r.prenom, telephone: r.telephone,
+          texte: `${debut}. Présentez le QR code à l'entrée.\nSi vous perdez ${n > 1 ? "ces photos, téléchargez de nouveau vos tickets" : "cette photo, téléchargez de nouveau votre ticket"} ici : ${lien}\nÀ bientôt !`,
+          texteLien: `${debut} : ${lien}\nPrésentez le QR code à l'entrée. À bientôt !` }),
+        el("div", { class: "actions" }, bouton("Copier le lien", () => copier(lien), "second"), el("button", { type: "button", class: "bouton second", onclick: () => f.close() }, "Fermer")));
+    }
 
     // Capture d'écran jointe par le client, chargée seulement quand on ouvre la réservation
     function capture(r) {
@@ -286,9 +293,7 @@
             catch (e) { erreur.textContent = e.message; return; }
             d.close();
             await recharger();
-            const f = fenetre("Ticket créé", el("p", {}, `Envoyez maintenant le ticket à ${r.prenom} sur WhatsApp.`),
-              el("div", { class: "actions" }, bouton("Copier le lien", () => copier(lienTicket(r)), "second"),
-                el("a", { class: "bouton", target: "_blank", rel: "noopener", href: whatsapp(r), onclick: () => f.close() }, "Envoyer sur WhatsApp")));
+            envoyerTicket(r, "Ticket créé");
           })));
     }
     function details(r) {

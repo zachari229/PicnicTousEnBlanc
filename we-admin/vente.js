@@ -77,6 +77,7 @@
     const lien = `${location.origin}/pages/ticket.html#${v.jeton}`;
     const codes = v.codes.map(WE.codeLisible);
     const plusieurs = codes.length > 1;
+    const debut = `Bonjour ${v.prenom}, voici ${plusieurs ? "vos tickets" : "votre ticket"} pour le PicNic Tous en Blanc`;
     const sms = `PicNic Tous en Blanc. ${plusieurs ? "Vos codes d'entree" : "Votre code d'entree"} : ${codes.join(", ")}. Une seule entree par code, ne le partagez pas.`;
     zone.replaceChildren(el("div", { class: "bloc", tabindex: "-1" },
       el("h1", {}, neuf ? "Ticket créé" : "Ticket"),
@@ -85,8 +86,9 @@
       el("div", { class: "v-codes" }, codes.map((x) => el("strong", {}, x))),
       el("p", { class: "aide" }, "Sans smartphone, écrivez ce code sur un papier avec le nom de l'acheteur. À l'entrée, l'équipe le saisit à la place du QR code."),
       el("div", { class: "v-boutons" },
-        v.telephone && el("a", { class: "bouton", target: "_blank", rel: "noopener", href: `https://wa.me/${v.telephone}?text=${encodeURIComponent(
-          `Bonjour ${v.prenom}, voici ${plusieurs ? "vos tickets" : "votre ticket"} pour le PicNic Tous en Blanc : ${lien}\nPrésentez le QR code à l'entrée. À bientôt !`)}` }, "Envoyer sur WhatsApp"),
+        WE_TICKET.envoi({ jeton: v.jeton, prenom: v.prenom, telephone: v.telephone,
+          texte: `${debut}. Présentez le QR code à l'entrée.\nSi vous perdez ${plusieurs ? "ces photos, téléchargez de nouveau vos tickets" : "cette photo, téléchargez de nouveau votre ticket"} ici : ${lien}\nÀ bientôt !`,
+          texteLien: `${debut} : ${lien}\nPrésentez le QR code à l'entrée. À bientôt !` }),
         v.telephone && el("a", { class: "bouton second", href: `sms:+${v.telephone}?body=${encodeURIComponent(sms)}` }, "Envoyer le code par SMS"),
         el("a", { class: "bouton second", target: "_blank", rel: "noopener", href: lien }, "Voir le QR code"),
         el("button", { class: "bouton second", onclick: accueil }, neuf ? "Vendre un autre ticket" : "Retour"))));
